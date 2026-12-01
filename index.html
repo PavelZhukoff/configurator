@@ -1,0 +1,1571 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#252629"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
+<title>Конфигуратор каскадной люстры</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#EEEFEC; --surface:#FAFAF8; --surface2:#E4E5E1; --line:#D0D2CC;
+  --ink:#1B1C1E; --muted:#62656B; --accent:#8C6632; --accent-soft:#E9DCC6;
+  --warn:#B4541C; --ok:#3F7A4E; --stage:#1E1F22; --stage-ink:#8D8F94;
+  --g1:#8C6632; --g2:#3E6E8E; --g3:#7A4E86; --g4:#4F7D4A; --g5:#8A7A2E; --g6:#5E6470; --plaf:#C0342B;
+  --font:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#131416; --surface:#1B1C1F; --surface2:#24262A; --line:#34363B;
+    --ink:#ECEBE7; --muted:#9A9CA1; --accent:#CFA868; --accent-soft:#3A3122;
+    --warn:#E0874E; --ok:#7DBA8A; --stage:#0E0F11; --stage-ink:#6F7277;
+    --g1:#CFA868; --g2:#78A9CC; --g3:#B88CC4; --g4:#8EBB86; --g5:#C9B865; --g6:#A2A8B4; --plaf:#FF7B6E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#131416; --surface:#1B1C1F; --surface2:#24262A; --line:#34363B;
+  --ink:#ECEBE7; --muted:#9A9CA1; --accent:#CFA868; --accent-soft:#3A3122;
+  --warn:#E0874E; --ok:#7DBA8A; --stage:#0E0F11; --stage-ink:#6F7277;
+  --g1:#CFA868; --g2:#78A9CC; --g3:#B88CC4; --g4:#8EBB86; --g5:#C9B865; --g6:#A2A8B4; --plaf:#FF7B6E;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.brand{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{margin:4px 0 0;font-size:26px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.spec{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px}
+.btn{font:inherit;font-weight:500;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:980px){.top{grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr)}}
+.stage{position:relative;background:var(--stage);border-radius:12px;overflow:hidden;height:min(78vh,720px);min-height:460px;max-width:100%}
+.stage-wrap{min-width:0}
+@media (min-width:980px){.stage{height:820px}}
+#view3d{position:absolute;inset:0}
+#view3d canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage-bar{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
+.stage-bar .btn{background:rgba(20,20,22,.72);border-color:rgba(255,255,255,.14);color:#E8E6E1;padding:6px 10px;font-size:12px;backdrop-filter:blur(4px)}
+.stage-bar .btn[aria-pressed="true"]{border-color:#CFA868;color:#F3D9AC}
+.stage-note{position:absolute;left:12px;bottom:10px;right:12px;font-size:11px;color:var(--stage-ink);font-family:var(--mono);pointer-events:none}
+.stage-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--stage-ink);padding:24px;text-align:center}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+fieldset+fieldset{border-top:1px solid var(--line);padding-top:14px}
+details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+details summary::-webkit-details-marker{display:none}
+details summary span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+details summary span::after{content:"  ▸";color:var(--accent)}
+details[open] summary span::after{content:"  ▾"}
+details summary small{font-family:var(--mono);font-size:11px;color:var(--muted)}
+details .hint{margin-top:10px!important}
+.apply-row{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.apply-all{display:flex;justify-content:flex-end;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px;position:sticky;bottom:0;background:var(--surface);padding-bottom:4px}
+.apply-note{font-size:12px;color:var(--warn)}
+.btn.apply{padding:6px 12px;font-size:12px;opacity:.55}
+.btn.apply.pending{opacity:1;background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.field.changed input,.field.changed select{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.mode-manager .tech{display:none!important}
+.code-row{display:flex;flex-wrap:wrap;gap:8px}
+.code-row input{flex:1 1 220px;min-width:0;font:inherit;font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 9px}
+.mode-full .mgr-only{display:none!important}
+.guide details summary span::after{content:""}
+.guide-body{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:72ch}
+.steps li{line-height:1.5}
+.patterns{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.pat{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg)}
+.pat svg{width:100%;height:62px}
+.pat small{font-size:11px;color:var(--muted);text-align:center}
+.presets-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+#msgField{width:100%;font:inherit;font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px}
+legend{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0;margin-bottom:8px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field label{font-size:12px;color:var(--muted)}
+.inp{position:relative;display:flex;align-items:center}
+.inp input,.field select{width:100%;font:inherit;font-family:var(--mono);font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px;min-width:0}
+.field select{font-family:var(--font)}
+.inp span{position:absolute;right:9px;font-size:11px;color:var(--muted);pointer-events:none;font-family:var(--mono)}
+.inp input{padding-right:34px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px}
+.photo{display:flex;gap:10px;align-items:center}
+.photo img{width:56px;height:56px;object-fit:contain;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.photo input{font-size:12px;max-width:100%}
+.drop{display:flex;gap:12px;align-items:center;border:1.5px dashed var(--line);border-radius:10px;padding:12px;background:var(--bg);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop img{width:64px;height:96px;object-fit:contain;flex:0 0 auto;border-radius:6px;border:1px solid var(--line);background:#2A2B2F}
+.drop-txt{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px}
+.drop-txt small{font-size:11px;color:var(--muted)}
+.pick-row{display:flex;flex-wrap:wrap;gap:8px}
+.lib-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.lib-card img{width:56px;height:84px;object-fit:contain;flex:0 0 auto;border-radius:6px;background:#2A2B2F}
+.lib-card .meta{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px;color:var(--muted)}
+.lib-card .meta b{font-size:14px;color:var(--ink)}
+.lib-form{display:flex;flex-direction:column;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:8px}
+.lib-form .fields{gap:8px 10px}
+.lf-photo{display:flex;gap:12px;align-items:flex-start}
+.lf-photo img{width:84px;height:120px;object-fit:contain;flex:0 0 auto;border-radius:8px;background:#2A2B2F}
+.lf-photo-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.file-btn{position:relative;overflow:hidden;align-self:flex-start}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:200px}
+.price-only{}
+.mode-manager .price-only{display:none!important}
+.pick{position:relative;overflow:hidden;min-height:44px;padding:10px 14px}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:100px}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.photo-tools{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.photo-status{font-size:12px;color:var(--ok)}
+.stage-note.info{font-family:var(--font);font-size:12px;color:#D8D5CE;background:rgba(20,20,22,.72);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 10px;right:auto;max-width:calc(100% - 24px)}
+.stage-note.info b{color:#F3D9AC;font-weight:600}
+.stage-note.info .bad{color:#FF9B6A}
+.hint{font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:1px;min-width:104px}
+.chip b{font-family:var(--mono);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.chip small{font-size:11px;color:var(--muted)}
+.chip.warn{border-color:var(--warn)} .chip.warn b{color:var(--warn)}
+.chip.ok b{color:var(--ok)}
+.warnings{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.warnings li{font-size:13px;color:var(--warn);padding-left:14px;position:relative}
+.warnings li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.mid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:980px){.mid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+h2{font-size:15px;font-weight:600;margin:0}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#plan{width:100%;max-width:560px;aspect-ratio:1;display:block;margin:0 auto}
+#plan text{font-family:var(--mono)}
+.groups{display:flex;flex-direction:column;gap:10px}
+.grp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;border-left-width:4px}
+.grp-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600}
+.grp-top span{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--muted)}
+.grp-order{font-family:var(--mono);font-size:12px;color:var(--ink);word-break:break-word}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:760px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.04em;background:var(--surface2);position:sticky;top:0}
+td{font-family:var(--mono);font-size:12.5px}
+th:first-child,td:first-child{text-align:center}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface2)}
+tbody tr.sel{background:var(--accent-soft)}
+tfoot td{font-weight:600;background:var(--surface2)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.toast{font-size:12px;color:var(--ok);min-height:1em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand" id="brandLine">O-LUCE · производство</div>
+      <h1>Конфигуратор каскадной люстры</h1>
+      <div class="spec" id="specLine"></div>
+    </div>
+    <div class="row-actions">
+      <button class="btn" id="btnExample" type="button">Пример: D800 · 26 подвесов</button>
+      <button class="btn" id="btnMode" type="button" hidden>Режим менеджера</button>
+      <button class="btn primary" id="btnShuffle" type="button">Новый вариант раскладки</button>
+    </div>
+  </header>
+
+  <section class="panel mgr-only guide">
+    <details id="guideBox" open>
+      <summary><span>Как пользоваться — 2 минуты</span><small>нажмите, чтобы свернуть</small></summary>
+      <div class="guide-body">
+        <ol class="steps">
+          <li><b>Основание.</b> Выберите форму (круг, квадрат, прямоугольник, овал, полукруг) и размер. Это видимый диаметр или габарит люстры у потолка. Укажите высоту потолка в помещении.</li>
+          <li><b>Подвесы.</b> Количество, тип плафона и его размеры. Для Ice gold обычно Ø30 × 400 мм.</li>
+          <li><b>Высоты.</b> «Верхний подвес» и «Нижний подвес» — расстояние от потолка до низа плафона. Под нижним подвесом до пола желательно оставить не меньше 2 м.</li>
+          <li><b>Фото плафона.</b> Нажмите «Выбрать файл» (галерея или файлы телефона) или «Сфотографировать». На компьютере фото можно перетащить в поле или вставить через Ctrl+V. Фон уберётся сам, и в 3D все подвесы будут выглядеть как на фото. Кнопка «Высота по пропорциям фото» подгонит высоту плафона под картинку.</li>
+          <li><b>Тип люстры.</b> Как на сайте: рандомная, спиральная, ярусная, коническая или рядная. Тип сам выставляет раскладку и рисунок по высоте. «Доля случайности» делает рисунок живее.</li>
+          <li><b>Стол.</b> В разделе «Интерьер: обеденный стол» выберите «Стол со стульями», задайте форму и размер стола. Стулья шириной 500 мм расставятся сами, с зазором 50 мм. Кнопка «Повесить над столом» выставит низ люстры на нужной высоте над столешницей (обычно 700–900 мм).</li>
+          <li><b>Применить.</b> Изменённые поля подсвечиваются. Нажмите «Применить» в разделе или «Применить всё» внизу, и 3D обновится.</li>
+          <li><b>Покажите заказчику.</b> Вращайте люстру пальцем, кнопки «Сбоку» и «Снизу» показывают другие ракурсы. «Новый вариант раскладки» перебирает расположение. Понравившийся вариант запоминается номером в поле «Номер варианта».</li>
+          <li><b>Передайте просчёт.</b> Внизу страницы заполните заказчика и объект, нажмите «Скопировать сообщение» и отправьте его руководителю в мессенджер. В сообщении есть код, по которому производство откроет точно такую же люстру.</li>
+        </ol>
+        <div class="patterns" id="patterns"></div>
+        <div class="presets">
+          <div class="presets-title">Попробуйте готовые примеры</div>
+          <div class="row-actions" id="presetBtns"></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div class="top">
+    <div class="stage-wrap">
+    <div class="stage">
+      <div id="view3d"></div>
+      <div class="stage-bar">
+        <button class="btn" type="button" data-view="persp" aria-pressed="true">3D</button>
+        <button class="btn" type="button" data-view="side" aria-pressed="false">Сбоку</button>
+        <button class="btn" type="button" data-view="below" aria-pressed="false">Снизу</button>
+        <button class="btn" type="button" id="btnLabels" aria-pressed="false">Номера</button>
+      </div>
+      <div class="stage-note info" id="stageNote" hidden></div>
+    </div>
+    <p class="hint" style="margin:8px 2px 0">Вращение — палец или мышь, масштаб — щипок или колесо. Нажмите на плафон, чтобы найти его в таблице. Кнопка «3D» возвращает исходный вид.</p>
+    </div>
+
+    <form class="panel" id="form" autocomplete="off">
+      <fieldset>
+        <legend>Основание и помещение</legend>
+        <div class="fields">
+          <div class="field"><label for="shape">Форма основания</label>
+            <select id="shape"><option value="circle">Круглое</option><option value="square">Квадратное</option><option value="rect">Прямоугольное</option><option value="oval">Овальное</option><option value="semi">Полукруглое</option></select></div>
+          <div class="field" id="fD"><label for="canopyD" id="canopyDLabel">Диаметр накладки</label>
+            <div class="inp"><input id="canopyD" type="number" min="200" max="3000" step="10" value="800"><span>мм</span></div></div>
+          <div class="field" id="fL" hidden><label for="canopyL">Длина накладки</label>
+            <div class="inp"><input id="canopyL" type="number" min="200" max="6000" step="10" value="1200"><span>мм</span></div></div>
+          <div class="field" id="fW" hidden><label for="canopyW">Ширина накладки</label>
+            <div class="inp"><input id="canopyW" type="number" min="150" max="3000" step="10" value="500"><span>мм</span></div></div>
+          <div class="field"><label for="canopyH">Высота основания</label>
+            <div class="inp"><input id="canopyH" type="number" min="10" max="300" step="5" value="60"><span>мм</span></div></div>
+          <div class="field"><label for="ceilingH">Высота потолка</label>
+            <div class="inp"><input id="ceilingH" type="number" min="2000" max="15000" step="50" value="4500"><span>мм</span></div></div>
+        </div>
+        <div class="apply-row"><span class="apply-note" hidden>Есть изменения</span><button type="button" class="btn apply" data-apply>Применить</button></div>
+      </fieldset>
+
+      <fieldset class="tech">
+        <details id="constrBox">
+        <summary><span>Конструкция основания</span><small id="constrSum"></small></summary>
+        <div class="fields" style="margin-top:10px">
+          <div class="field wide"><label for="bottom">Исполнение дна</label>
+            <select id="bottom"><option value="welded">Накладка = дно, стенка приварена к ней</option><option value="separate">Отдельная площадка + накладка на цангах</option></select></div>
+          <div class="field"><label for="ovOff">Накладка шире корпуса на</label>
+            <div class="inp"><input id="ovOff" type="number" min="0" max="200" step="1" value="30"><span>мм</span></div></div>
+          <div class="field"><label for="margin">От стенки до центра отверстия</label>
+            <div class="inp"><input id="margin" type="number" min="5" max="300" step="1" value="20"><span>мм</span></div></div>
+          <div class="field"><label for="holeD">Отверстие под цангу</label>
+            <div class="inp"><input id="holeD" type="number" min="3" max="30" step="0.1" value="10.1"><span>Ø мм</span></div></div>
+          <div class="field"><label for="nutZone">Зона гайки с гровером</label>
+            <div class="inp"><input id="nutZone" type="number" min="5" max="60" step="1" value="24"><span>Ø мм</span></div></div>
+          <div class="field"><label for="mountN">Отверстия под крепёж M5</label>
+            <div class="inp"><input id="mountN" type="number" min="0" max="12" step="1" value="4"><span>шт</span></div></div>
+          <div class="field"><label for="mountR">Радиус крепежа</label>
+            <div class="inp"><input id="mountR" type="number" min="0" max="1500" step="1" value="60"><span>мм</span></div></div>
+          <div class="field"><label for="mountA">Угол первого крепежа</label>
+            <div class="inp"><input id="mountA" type="number" min="0" max="359" step="1" value="45"><span>°</span></div></div>
+          <div class="field"><label for="mountHole">Отверстие под M5</label>
+            <div class="inp"><input id="mountHole" type="number" min="2" max="20" step="0.1" value="5.2"><span>Ø мм</span></div></div>
+          <div class="field"><label for="mountZone">Зона гайки M5</label>
+            <div class="inp"><input id="mountZone" type="number" min="4" max="40" step="1" value="12"><span>Ø мм</span></div></div>
+          <div class="field"><label for="gusStep">Косынка на каждые</label>
+            <div class="inp"><input id="gusStep" type="number" min="0" max="1000" step="10" value="100"><span>мм</span></div></div>
+          <div class="field"><label for="gusA">Угол первой косынки</label>
+            <div class="inp"><input id="gusA" type="number" min="0" max="359" step="1" value="0"><span>°</span></div></div>
+          <div class="field"><label for="gusL">Полка уголка от стенки</label>
+            <div class="inp"><input id="gusL" type="number" min="0" max="500" step="1" value="25"><span>мм</span></div></div>
+          <div class="field"><label for="gusW">Толщина косынки</label>
+            <div class="inp"><input id="gusW" type="number" min="0.5" max="10" step="0.1" value="1"><span>мм</span></div></div>
+          <div class="field"><label for="ventN">Вентиляция в боковой стенке</label>
+            <div class="inp"><input id="ventN" type="number" min="0" max="64" step="1" value="8"><span>шт</span></div></div>
+          <div class="field"><label for="ventD">Отверстие вентиляции</label>
+            <div class="inp"><input id="ventD" type="number" min="1" max="40" step="0.5" value="6"><span>Ø мм</span></div></div>
+        </div>
+        <p class="hint" style="margin:0">Диаметр основания — это диаметр накладки (размер для заказчика). Обычно накладка служит дном: стенку приваривают к ней изнутри, отступ закрывает стенку и вентиляцию. Косынки ставят через 100–150 мм. Косынки — уголки из нержавейки, привариваются к стенке и площадке изнутри; их число считается по длине стенки. Вентиляционные отверстия ставятся в стенку между косынками. Точки подвесов обходят гайки крепежа и косынки с запасом 2 мм.</p>
+        <div class="apply-row"><span class="apply-note" hidden>Есть изменения</span><button type="button" class="btn apply" data-apply>Применить</button></div>
+        </details>
+      </fieldset>
+
+      <fieldset>
+        <legend>Подвесы</legend>
+        <div class="field wide"><label for="libSel">Подвес из библиотеки</label>
+          <select id="libSel" data-free><option value="">— выбрать подвес —</option></select>
+          <div class="lib-card" id="libCard" hidden>
+            <img id="libImg" alt="">
+            <div class="meta"><b id="libName"></b><span id="libDims"></span><span id="libSrc"></span><span id="libRetail"></span><span class="price-only" id="libPrice"></span>
+              <span class="row-actions lib-edit" hidden><button type="button" class="btn" id="btnLibEdit">Изменить</button><button type="button" class="btn" id="btnLibDel">Удалить</button></span></div>
+          </div>
+          <span class="hint" id="libHint"></span>
+          <div class="row-actions lib-edit" hidden><button type="button" class="btn" id="btnLibNew">Добавить подвес в библиотеку</button></div>
+          <div class="lib-form" id="libForm" hidden>
+            <div class="fields">
+              <div class="field wide"><label for="lfName">Название</label><div class="inp"><input id="lfName" data-free type="text" placeholder="Gladys Flat"></div></div>
+              <div class="field"><label for="lfSrc">Источник</label><select id="lfSrc" data-free><option value="oluce">Каталог O-LUCE</option><option value="other">Сторонний</option></select></div>
+              <div class="field"><label for="lfShape">Вид в 3D</label><select id="lfShape" data-free><option value="photo">По фото</option><option value="ice">Трубка Ice gold</option><option value="sphere">Шар</option><option value="cylinder">Цилиндр</option><option value="drop">Капля</option><option value="cone">Конус</option></select></div>
+              <div class="field wide"><label for="lfUrl">Ссылка на товар</label><div class="inp"><input id="lfUrl" data-free type="url" placeholder="https://…"></div></div>
+              <div class="field"><label for="lfD">Диаметр</label><div class="inp"><input id="lfD" data-free type="number" min="10" max="600" step="1"><span>мм</span></div></div>
+              <div class="field"><label for="lfH">Высота</label><div class="inp"><input id="lfH" data-free type="number" min="10" max="1500" step="1"><span>мм</span></div></div>
+              <div class="field"><label for="lfW">Мощность</label><div class="inp"><input id="lfW" data-free type="number" min="0" max="200" step="0.5"><span>Вт</span></div></div>
+              <div class="field"><label for="lfU">Напряжение</label><div class="inp"><input id="lfU" data-free type="number" min="0" max="240" step="0.5"><span>В</span></div></div>
+              <div class="field"><label for="lfSock">Цоколь</label><div class="inp"><input id="lfSock" data-free type="text" placeholder="G4, G9, LED…"></div></div>
+              <div class="field"><label for="lfRetail">Цена на сайте</label><div class="inp"><input id="lfRetail" data-free type="number" min="0" step="1"><span>₽</span></div></div>
+              <div class="field price-only"><label for="lfPrice">Закупка</label><div class="inp"><input id="lfPrice" data-free type="number" min="0" step="1"><span>₽</span></div></div>
+              <div class="field wide"><label for="lfNote">Заметка</label><div class="inp"><input id="lfNote" data-free type="text" placeholder="Размеры с сайта поставщика, образца нет"></div></div>
+            </div>
+            <div class="lf-photo">
+              <img id="lfImg" alt="Фото подвеса" hidden>
+              <div class="lf-photo-side">
+                <label class="btn file-btn">Выбрать фото подвеса<input type="file" id="lfFile" accept="image/*" data-free></label>
+                <span class="hint" id="lfPhotoHint">С телефона: откройте карточку товара на сайте, сохраните главное фото и выберите его здесь. На компьютере можно скопировать картинку и вставить (Ctrl+V). Фон уберётся сам.</span>
+              </div>
+            </div>
+            <div class="row-actions"><button type="button" class="btn primary" id="btnLibSave">Сохранить в библиотеку</button><button type="button" class="btn" id="btnLibCancel">Отмена</button></div>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="field"><label for="count">Количество</label>
+            <div class="inp"><input id="count" type="number" min="1" max="200" step="1" value="26"><span>шт</span></div></div>
+          <div class="field"><label for="pShape">Форма плафона</label>
+            <select id="pShape"><option value="ice">Трубка Ice gold</option><option value="sphere">Шар</option><option value="cylinder">Цилиндр</option><option value="drop">Капля</option><option value="cone">Конус</option><option value="photo">По фото (2D → 3D)</option></select></div>
+          <div class="field"><label for="pD">Диаметр плафона</label>
+            <div class="inp"><input id="pD" type="number" min="10" max="600" step="5" value="30"><span>мм</span></div></div>
+          <div class="field"><label for="pH">Высота плафона</label>
+            <div class="inp"><input id="pH" type="number" min="20" max="1500" step="5" value="400"><span>мм</span></div></div>
+          <div class="field wide"><label for="photo">Фото или эскиз плафона → в 3D</label>
+            <div class="drop" id="drop">
+              <img id="photoImg" alt="Плафон с фото без фона" hidden>
+              <div class="drop-txt">
+                <span><b>Прикрепите фото плафона</b></span>
+                <span class="pick-row">
+                  <span class="pick btn primary">Выбрать файл<input id="photo" type="file" accept="image/*" aria-label="Выбрать фото плафона из галереи или файлов"></span>
+                  <span class="pick btn">Сфотографировать<input id="photoCam" type="file" accept="image/*" capture="environment" aria-label="Сфотографировать плафон камерой"></span>
+                </span>
+                <small>JPG, PNG, WEBP. Фон уберётся автоматически. На компьютере можно перетащить файл или вставить через Ctrl+V.</small>
+              </div>
+            </div>
+            <input type="hidden" id="photoId" value="">
+            <input type="hidden" id="libId" value="">
+            <div class="photo-tools" id="photoTools" hidden>
+              <label for="bgTol" style="font-size:12px;color:var(--muted)">Удаление фона: <b id="bgTolVal">35</b> <span id="photoAspect" style="font-family:var(--mono)"></span></label>
+              <input id="bgTol" data-free type="range" min="0" max="100" step="1" value="35">
+              <div class="row-actions">
+                <button type="button" class="btn" id="btnPhotoAspect">Высота по пропорциям фото</button>
+                <button type="button" class="btn" id="btnPhotoClear">Убрать фото</button>
+              </div>
+              <div class="photo-status" id="photoStatus" aria-live="polite"></div>
+            </div></div>
+        </div>
+        <div class="apply-row"><span class="apply-note" hidden>Есть изменения</span><button type="button" class="btn apply" data-apply>Применить</button></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Тип люстры, раскладка и высоты</legend>
+        <div class="fields">
+          <div class="field wide"><label for="ctype">Тип люстры (как на сайте)</label>
+            <select id="ctype"><option value="random">Рандомная</option><option value="spiral">Спиральная</option><option value="tier">Ярусная</option><option value="cone">Коническая</option><option value="row">Рядная</option><option value="custom">Своя настройка</option></select></div>
+          <div class="field"><label for="layout">Точки крепления</label>
+            <select id="layout"><option value="even">Равномерно со смещением</option><option value="random">Случайно</option><option value="rings">Кольца / сетка</option><option value="spiral">По спирали</option><option value="rows">Рядами</option><option value="sunflower">Подсолнух</option></select></div>
+          <div class="field"><label for="pattern">Рисунок по высоте</label>
+            <select id="pattern"><option value="random">Рандомный</option><option value="cone">Конический (центр ниже)</option><option value="tier">Ярусами (кольца на одной высоте)</option><option value="spiral">Спиральный</option><option value="funnel">Воронка (края ниже)</option><option value="wave">Волна</option><option value="slope">Наклон</option></select></div>
+          <div class="field"><label for="jitter">Смещение от сетки</label>
+            <div class="inp"><input id="jitter" type="number" min="0" max="200" step="1" value="15"><span>мм</span></div></div>
+          <div class="field"><label for="gapP">Зазор между плафонами</label>
+            <div class="inp"><input id="gapP" type="number" min="0" max="200" step="1" value="10"><span>мм</span></div></div>
+          <div class="field"><label for="spacing">Мин. шаг точек</label>
+            <div class="inp"><input id="spacing" type="number" min="20" max="600" step="5" value="90"><span>мм</span></div></div>
+          <div class="field"><label for="hTop">Верхний подвес, низ</label>
+            <div class="inp"><input id="hTop" type="number" min="50" max="10000" step="10" value="600"><span>мм</span></div></div>
+          <div class="field"><label for="hBottom">Нижний подвес, низ</label>
+            <div class="inp"><input id="hBottom" type="number" min="50" max="12000" step="10" value="2600"><span>мм</span></div></div>
+          <div class="field wide"><label for="chaos">Доля случайности в рисунке: <b id="chaosVal">15%</b></label>
+            <input id="chaos" type="range" min="0" max="100" step="5" value="15"></div>
+          <div class="field"><label for="seed">Номер варианта</label>
+            <div class="inp"><input id="seed" type="number" min="1" max="99999" step="1" value="7"><span>#</span></div></div>
+        </div>
+        <p class="hint" style="margin:0">Высоты считаются от потолка до низа плафона. Номер варианта фиксирует раскладку: тот же номер даст ту же люстру.</p>
+        <div class="apply-row"><span class="apply-note" hidden>Есть изменения</span><button type="button" class="btn apply" data-apply>Применить</button></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Интерьер: обеденный стол</legend>
+        <div class="fields">
+          <div class="field"><label for="interior">Показать в 3D</label>
+            <select id="interior"><option value="none">Без интерьера</option><option value="table">Стол со стульями</option></select></div>
+          <div class="field"><label for="tShape">Форма стола</label>
+            <select id="tShape"><option value="rect">Прямоугольный</option><option value="round">Круглый</option><option value="oval">Овальный</option></select></div>
+          <div class="field"><label for="tL" id="tLLabel">Длина стола</label>
+            <div class="inp"><input id="tL" type="number" min="500" max="8000" step="10" value="2000"><span>мм</span></div></div>
+          <div class="field" id="fTW"><label for="tW">Ширина стола</label>
+            <div class="inp"><input id="tW" type="number" min="500" max="3000" step="10" value="1000"><span>мм</span></div></div>
+          <div class="field"><label for="tH">Высота стола</label>
+            <div class="inp"><input id="tH" type="number" min="400" max="1200" step="10" value="750"><span>мм</span></div></div>
+          <div class="field"><label for="tChairs">Стульев (0 — авто)</label>
+            <div class="inp"><input id="tChairs" type="number" min="0" max="40" step="1" value="0"><span>шт</span></div></div>
+          <div class="field wide"><label for="person">Фигура человека для масштаба</label>
+            <select id="person"><option value="man">Мужчина, 175 см</option><option value="woman">Женщина, 165 см</option><option value="none">Не показывать</option></select></div>
+          <div class="field wide"><label for="tClear">Низ люстры над столешницей</label>
+            <div class="inp"><input id="tClear" type="number" min="300" max="2000" step="10" value="800"><span>мм</span></div></div>
+        </div>
+        <p class="hint" style="margin:0">Стулья шириной 500 мм ставятся плотно, с зазором 50 мм, по центру каждой стороны; на торцах — если ширина стола от 600 мм. Над столом низ люстры обычно висит на 700–900 мм от столешницы, а сама люстра на 30–60 см уже стола.</p>
+        <div class="row-actions"><button type="button" class="btn" id="btnFitTable">Повесить над столом</button></div>
+        <div class="apply-row"><span class="apply-note" hidden>Есть изменения</span><button type="button" class="btn apply" data-apply>Применить</button></div>
+      </fieldset>
+
+      <fieldset class="tech">
+        <legend>Провод и подключение</legend>
+        <div class="fields">
+          <div class="field"><label for="wiring">Схема соединения</label>
+            <select id="wiring"><option value="parallel">Параллельно</option><option value="series">Последовательно</option></select></div>
+          <div class="field"><label for="groups">Групп / драйверов</label>
+            <div class="inp"><input id="groups" type="number" min="1" max="12" step="1" value="2"><span>шт</span></div></div>
+          <div class="field"><label for="pW">Мощность подвеса</label>
+            <div class="inp"><input id="pW" type="number" min="0" max="200" step="0.5" value="3"><span>Вт</span></div></div>
+          <div class="field"><label for="pU">Напряжение подвеса</label>
+            <div class="inp"><input id="pU" type="number" min="1" max="240" step="0.5" value="12"><span>В</span></div></div>
+          <div class="field"><label for="connRes">Запас на соединение</label>
+            <div class="inp"><input id="connRes" type="number" min="0" max="1000" step="10" value="150"><span>мм</span></div></div>
+          <div class="field"><label for="adjRes">Запас на регулировку</label>
+            <div class="inp"><input id="adjRes" type="number" min="0" max="2000" step="10" value="200"><span>мм</span></div></div>
+          <div class="field"><label for="routeK">Коэф. укладки в основании</label>
+            <div class="inp"><input id="routeK" type="number" min="1" max="2" step="0.05" value="1.2"><span>×</span></div></div>
+        </div>
+        <div class="apply-row"><span class="apply-note" hidden>Есть изменения</span><button type="button" class="btn apply" data-apply>Применить</button></div>
+      </fieldset>
+      <div class="apply-all"><span class="apply-note" id="allNote" hidden>Есть непримененные изменения</span><button type="button" class="btn primary" id="btnApplyAll">Применить всё</button></div>
+    </form>
+  </div>
+
+  <section class="panel" id="shareBox">
+    <div class="card-head"><h2>Визуал для заказчика</h2><span class="toast" id="shareToast" aria-live="polite"></span></div>
+    <p class="hint" style="margin:0">Лист с фасадом, видом сбоку, планом и изометрией обновляется после «Применить». Скачайте картинку для КП или 3D-файл: заказчик откроет его в любом браузере на телефоне или компьютере и сам покрутит люстру.</p>
+    <img id="sheetImg" alt="Лист: фасад, вид сбоку, план и изометрия люстры" style="width:100%;border-radius:10px;border:1px solid var(--line);background:#121315;aspect-ratio:24/17;object-fit:contain">
+    <div class="row-actions"><button type="button" class="btn primary" id="btnVideo">Скачать видео 360° (MP4)</button><button type="button" class="btn primary" id="btnSheet">Скачать лист (PNG)</button><button type="button" class="btn" id="btnViewer">Скачать 3D для заказчика (HTML)</button></div>
+    <p class="hint" style="margin:0">Видео — люстра делает полный оборот за 10 секунд. Оно проходит в любом мессенджере и сразу проигрывается у заказчика. HTML-файл некоторые мессенджеры не пропускают: его можно отправить почтой.</p>
+  </section>
+
+  <section class="panel" id="codeBox">
+    <div class="card-head"><h2 id="codeTitle">Параметры модели</h2><span class="toast" id="codeToast"></span></div>
+    <p class="hint" id="codeHint" style="margin:0">Код содержит все параметры люстры. Менеджер копирует его и отправляет на производство, производство вставляет сюда и получает ту же люстру.</p>
+    <div class="fields mgr-only" style="margin-top:4px">
+      <div class="field"><label for="custName">Заказчик</label><div class="inp"><input id="custName" type="text" placeholder="ООО «Ромашка» / Иванов"></div></div>
+      <div class="field"><label for="custObject">Объект</label><div class="inp"><input id="custObject" type="text" placeholder="Ресторан, холл 2 этажа"></div></div>
+      <div class="field"><label for="custContact">Контакт</label><div class="inp"><input id="custContact" type="text" placeholder="+7 900 000-00-00"></div></div>
+      <div class="field"><label for="custManager">Менеджер</label><div class="inp"><input id="custManager" type="text" placeholder="Ваше имя"></div></div>
+      <div class="field wide"><label for="custNote">Комментарий</label><div class="inp"><input id="custNote" type="text" placeholder="Сроки, цвет, пожелания заказчика"></div></div>
+    </div>
+    <div class="row-actions mgr-only"><button type="button" class="btn primary" id="btnCopyMsg">Скопировать сообщение</button></div>
+    <textarea id="msgField" class="mgr-only" rows="7" aria-label="Сообщение для отправки" readonly hidden></textarea>
+    <div class="code-row"><input id="codeField" type="text" aria-label="Код параметров" placeholder="OLUCE1:…"><button type="button" class="btn" id="btnCopyCode">Скопировать только код</button><button type="button" class="btn tech primary" id="btnLoadCode">Загрузить код</button></div>
+  </section>
+  <div class="chips tech" id="chips"></div>
+  <ul class="warnings" id="warnings"></ul>
+
+  <div class="mid tech">
+    <section class="panel">
+      <div class="card-head"><h2>Разметка основания</h2><span class="hint">вид сверху · 0° — метка на основании</span></div>
+      <svg id="plan" role="img" aria-label="Схема точек крепления на основании"></svg>
+      <p class="hint" style="margin:0">Чёрная точка — отверстие под цангу, цветной круг — зона гайки (цвет группы), <span style="color:var(--plaf)">красный пунктир — граница плафона</span>. Рядом номер подвеса и низ от потолка в сантиметрах. Толстый контур — стенка корпуса, внешний пунктир — край накладки, внутренний пунктир — граница для отверстий. Серые отрезки — косынки, кружки на стенке — вентиляция. Линии показывают, куда заводится провод.</p>
+    </section>
+    <section class="panel">
+      <div class="card-head"><h2>Группы подключения</h2><span class="hint" id="wiringHint"></span></div>
+      <div class="groups" id="groupsBox"></div>
+    </section>
+  </div>
+
+  <section class="panel tech">
+    <div class="card-head">
+      <h2>Карта подвесов для сборки</h2>
+      <div class="row-actions"><span class="toast" id="toast"></span><button class="btn" type="button" id="btnCopy">Скопировать таблицу для Excel</button></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>№</th><th>Группа</th><th>Радиус, мм</th><th>Угол, °</th><th>X, мм</th><th>Y, мм</th>
+          <th>Низ от потолка, мм</th><th>Видимый провод, мм</th><th>В основании, мм</th><th>Отрезать провод, мм</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+        <tfoot id="tfoot"></tfoot>
+      </table>
+    </div>
+    <p class="hint" style="margin:0">Отрезать провод = видимый провод + высота основания + трасса до точки соединения группы × коэф. укладки + запас на соединение + запас на регулировку, с округлением вверх до 10 мм. Угол отсчитывается по часовой стрелке от метки 0°.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let MODE='manager';
+const DEFAULTS={ctype:'random',shape:'circle',canopyD:800,canopyL:1200,canopyW:500,canopyH:60,ceilingH:4500,count:26,pShape:'ice',pD:30,pH:400,layout:'even',jitter:15,gapP:10,pattern:'random',spacing:90,bottom:'welded',ovOff:30,margin:20,holeD:10.1,nutZone:24,mountN:4,mountR:60,mountA:45,mountHole:5.2,mountZone:12,gusStep:100,gusA:0,gusL:25,gusW:1,ventN:8,ventD:6,hTop:600,hBottom:2600,chaos:15,seed:7,wiring:'parallel',groups:2,pW:3,pU:12,connRes:150,adjRes:200,routeK:1.2,interior:'none',tShape:'rect',tL:2000,tW:1000,tH:750,tChairs:0,tClear:800,person:'man'};
+let model=null, selected=-1, showLabels=false;
+
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const applied={};
+function val(id){return id in applied?applied[id]:$(id).value}
+function num(id,fb){const v=parseFloat(val(id));return isFinite(v)?v:fb}
+function readState(){
+  const s={shape:val('shape'),D:num('canopyD',800),cH:num('canopyH',60),ceil:num('ceilingH',4500),
+    N:Math.max(1,Math.min(200,Math.round(num('count',26)))),pShape:val('pShape'),pD:num('pD',120),pH:num('pH',120),
+    layout:val('layout'),pattern:val('pattern'),spacing:num('spacing',110),margin:num('margin',40),
+    hTop:num('hTop',600),hBot:num('hBottom',2600),chaos:num('chaos',15)/100,seed:Math.round(num('seed',7)),
+    wiring:val('wiring'),G:Math.max(1,Math.min(12,Math.round(num('groups',2)))),pW:num('pW',3),pU:Math.max(0.1,num('pU',12)),
+    connRes:num('connRes',150),adjRes:num('adjRes',200),routeK:num('routeK',1.2)};
+  Object.assign(s,{holeD:num('holeD',10.1),nutZone:num('nutZone',24),mountN:Math.max(0,Math.round(num('mountN',4))),mountR:num('mountR',60),mountA:num('mountA',45),
+    mountHole:num('mountHole',5.2),mountZone:num('mountZone',12),gusStep:Math.max(0,num('gusStep',100)),gusA:num('gusA',0),gusL:num('gusL',25),gusW:num('gusW',1),ventN:Math.max(0,Math.round(num('ventN',8))),ventD:num('ventD',6)});
+  s.L=num('canopyL',1200);s.W=num('canopyW',500);
+  s.off=Math.max(0,num('ovOff',30));s.bottom=val('bottom');
+  s.jitter=Math.max(0,num('jitter',15));s.gapP=Math.max(0,num('gapP',10));
+  s.interior=val('interior');s.tShape=val('tShape');s.tL=Math.max(300,num('tL',2000));
+  s.tW=s.tShape==='round'?s.tL:Math.max(300,num('tW',1000));s.tH=num('tH',750);s.tChairs=Math.max(0,Math.round(num('tChairs',0)));s.person=val('person')||'none';
+  if(s.pShape==='sphere') s.pH=s.pD;
+  if(s.hBot<s.hTop){const t=s.hBot;s.hBot=s.hTop;s.hTop=t}
+  s.G=Math.min(s.G,s.N);
+  return s;
+}
+// контур основания, сдвинутый внутрь на d (0 — край накладки). Обход по часовой, начиная сверху.
+function outline(s,d){
+  const P=[];
+  if(s.shape==='circle'){const r=Math.max(1,s.D/2-d);for(let i=0;i<180;i++){const a=i/180*2*Math.PI;P.push({x:Math.sin(a)*r,y:Math.cos(a)*r})}}
+  else if(s.shape==='oval'){const a_=Math.max(1,s.L/2-d),b_=Math.max(1,s.W/2-d);for(let i=0;i<200;i++){const t=i/200*2*Math.PI;P.push({x:Math.sin(t)*a_,y:Math.cos(t)*b_})}}
+  else if(s.shape==='semi'){const R0=s.D/2,yc=-R0/2,r=Math.max(2,R0-d),yf=yc+d,ae=Math.acos(Math.min(1,d/r));
+    const n=60;for(let i=0;i<=n;i++){const a=ae*i/n;P.push({x:Math.sin(a)*r,y:yc+Math.cos(a)*r})}
+    for(let i=n;i>=1;i--){const a=-ae*i/n;P.push({x:Math.sin(a)*r,y:yc+Math.cos(a)*r})}
+    // нижняя прямая кромка идёт от правого конца дуги к левому (замыкание полигона)
+    const R2=P.findIndex(p=>Math.abs(p.y-yf)<1e-6&&p.x>0);if(R2>=0){const right=P[R2];const left={x:-right.x,y:yf};P.splice(R2+1,0,{x:right.x*0.5,y:yf},{x:0,y:yf},{x:left.x*0.5,y:yf})}}
+  else{const hx=Math.max(1,(s.shape==='square'?s.D:s.L)/2-d),hy=Math.max(1,(s.shape==='square'?s.D:s.W)/2-d);
+    P.push({x:0,y:hy},{x:hx,y:hy},{x:hx,y:-hy},{x:-hx,y:-hy},{x:-hx,y:hy})}
+  return P;
+}
+function polyLen(P){let L=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];L+=Math.hypot(b.x-a.x,b.y-a.y)}return L}
+function polyArea(P){let A=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];A+=a.x*b.y-b.x*a.y}return Math.abs(A)/2}
+function inPoly(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))c=!c}return c}
+function nearestOnPoly(P,x,y){let best=null,bd=1e18;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((x-a.x)*dx+(y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));
+  const qx=a.x+t*dx,qy=a.y+t*dy,d=(x-qx)**2+(y-qy)**2;if(d<bd){bd=d;const L=Math.sqrt(l)||1;best={x:qx,y:qy,nx:dy/L,ny:-dx/L}}}return best}
+function bbox(P){let a=1e9,b=-1e9,c=1e9,d=-1e9;P.forEach(p=>{a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.y);d=Math.max(d,p.y)});return{x0:a,x1:b,y0:c,y1:d}}
+function sizeText(s,d){const r=v=>Math.round(v);
+  if(s.shape==='circle')return 'Ø'+r(s.D-2*d);if(s.shape==='semi')return 'полукруг Ø'+r(s.D-2*d);
+  if(s.shape==='square')return r(s.D-2*d)+'×'+r(s.D-2*d);return (s.shape==='oval'?'овал ':'')+r(s.L-2*d)+'×'+r(s.W-2*d)}
+function withGeometry(s){
+  s.off=s.off||0;if(!s.L)s.L=s.D;if(!s.W)s.W=s.D;
+  s.margin=Math.max(s.nutZone/2+2,s.margin);
+  s.outer=outline(s,0);s.body=outline(s,s.off);s.innerP=outline(s,s.off+s.margin);
+  const ob=bbox(s.outer);s.hx=Math.max(-ob.x0,ob.x1);s.hy=Math.max(-ob.y0,ob.y1);s.half=Math.max(s.hx,s.hy);
+  s.ib=bbox(s.innerP);s.inner=Math.min(s.ib.x1-s.ib.x0,s.ib.y1-s.ib.y0)/2;s.Db=s.D-2*s.off;s.bodyHalf=s.half-s.off;
+  s.mounts=[];for(let i=0;i<s.mountN;i++){const a=(s.mountA+i*360/s.mountN)*Math.PI/180;s.mounts.push({x:Math.sin(a)*s.mountR,y:Math.cos(a)*s.mountR})}
+  // стенка корпуса: точки по длине периметра и нормаль внутрь
+  const B=s.body,cum=[0];for(let i=0;i<B.length;i++){const a=B[i],b=B[(i+1)%B.length];cum.push(cum[i]+Math.hypot(b.x-a.x,b.y-a.y))}
+  s.per=cum[B.length];
+  const wallAt=pos=>{pos=((pos%s.per)+s.per)%s.per;let i=0;while(i<B.length-1&&cum[i+1]<pos)i++;
+    const a=B[i],b=B[(i+1)%B.length],L=cum[i+1]-cum[i]||1,t=(pos-cum[i])/L;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,nx:(b.y-a.y)/L,ny:-(b.x-a.x)/L}};
+  // начало раскладки косынок — точка стенки в направлении угла gusA
+  let start=0,bd=1e9;for(let i=0;i<B.length;i++){let d=Math.abs(angleOf(B[i])-((s.gusA%360)+360)%360);d=Math.min(d,360-d);if(d<bd){bd=d;start=cum[i]}}
+  s.gusN=s.gusStep>0?Math.max(1,Math.round(s.per/s.gusStep)):0;
+  s.gussets=[];for(let i=0;i<s.gusN;i++){const w=wallAt(start+i*s.per/s.gusN);
+    s.gussets.push({x1:w.x,y1:w.y,x2:w.x+w.nx*s.gusL,y2:w.y+w.ny*s.gusL,deg:angleOf(w)})}
+  s.vents=[];const vOff=s.gusN?s.per/s.gusN/2:0;
+  for(let i=0;i<s.ventN;i++){let pos=start+vOff+i*s.per/s.ventN;
+    if(s.gusN){const st=s.per/s.gusN;pos=start+vOff+Math.round((pos-start-vOff)/st)*st}
+    const w=wallAt(pos);s.vents.push({x:w.x,y:w.y,deg:angleOf(w)})}
+  s.hardMin=Math.max(s.nutZone+2,s.pD+s.gapP);
+  s.sp=Math.max(s.spacing,s.hardMin);
+  return s;
+}
+function inside(s,x,y){return inPoly(s.innerP,x,y)}
+function clampIn(s,p){if(inPoly(s.innerP,p.x,p.y))return;const q=nearestOnPoly(s.innerP,p.x,p.y);p.x=q.x+q.nx*0.5;p.y=q.y+q.ny*0.5}
+function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy;let t=l?((px-x1)*dx+(py-y1)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-x1-t*dx,py-y1-t*dy)}
+function valid(s,x,y){
+  if(!inside(s,x,y))return false;
+  const km=s.nutZone/2+s.mountZone/2+2;for(const m of s.mounts)if(Math.hypot(x-m.x,y-m.y)<km)return false;
+  const kg=s.nutZone/2+s.gusW/2+2;for(const g of s.gussets)if(segDist(x,y,g.x1,g.y1,g.x2,g.y2)<kg)return false;
+  return true;
+}
+function fixPoints(s,pts){
+  let bad=0;const minD=s.hardMin;
+  const okAt=(i,x,y,lim)=>{if(!valid(s,x,y))return false;for(let j=0;j<pts.length;j++)if(j!==i&&Math.hypot(pts[j].x-x,pts[j].y-y)<lim)return false;return true};
+  pts.forEach((p,i)=>{
+    if(okAt(i,p.x,p.y,minD))return;
+    let done=false;
+    for(let rad=2;rad<=120&&!done;rad+=2){for(let k=0;k<36;k++){const a=k*Math.PI/18,x=p.x+Math.cos(a)*rad,y=p.y+Math.sin(a)*rad;
+      if(okAt(i,x,y,minD)){p.x=x;p.y=y;done=true;break}}}
+    if(!done)bad++;
+  });
+  return bad;
+}
+
+/* ---------- layout ---------- */
+function layEven(s,r){
+  const n=s.N;let pts=laySunflower(s,r).pts;
+  const area=polyArea(s.innerP);
+  const d0=Math.max(s.hardMin,Math.sqrt(area/n*2/Math.sqrt(3))*0.98);
+  const km=s.nutZone/2+s.mountZone/2+4,kg=s.nutZone/2+s.gusW/2+4;
+  for(let it=0;it<160;it++){
+    const step=it<120?0.5:0.25;
+    const f=pts.map(()=>({x:0,y:0}));
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+      const dx=pts[j].x-pts[i].x,dy=pts[j].y-pts[i].y,d=Math.hypot(dx,dy)||0.01;
+      if(d<d0){const push=(d0-d)/2,ux=dx/d,uy=dy/d;f[i].x-=ux*push;f[i].y-=uy*push;f[j].x+=ux*push;f[j].y+=uy*push}}
+    pts.forEach((p,i)=>{
+      for(const m of s.mounts){const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy)||0.01;if(d<km){f[i].x+=dx/d*(km-d);f[i].y+=dy/d*(km-d)}}
+      for(const g of s.gussets){const gx=g.x2-g.x1,gy=g.y2-g.y1,l=gx*gx+gy*gy;let t=l?((p.x-g.x1)*gx+(p.y-g.y1)*gy)/l:0;t=Math.max(0,Math.min(1,t));
+        const qx=g.x1+t*gx,qy=g.y1+t*gy,dx=p.x-qx,dy=p.y-qy,d=Math.hypot(dx,dy)||0.01;if(d<kg){f[i].x+=dx/d*(kg-d);f[i].y+=dy/d*(kg-d)}}
+    });
+    pts.forEach((p,i)=>{p.x+=f[i].x*step;p.y+=f[i].y*step;
+      clampIn(s,p)});
+  }
+  // небольшое случайное смещение
+  if(s.jitter>0)pts.forEach((p,i)=>{for(let k=0;k<16;k++){const a=r()*Math.PI*2,m=s.jitter*Math.sqrt(r()),x=p.x+Math.cos(a)*m,y=p.y+Math.sin(a)*m;
+    if(!valid(s,x,y))continue;let ok=true;for(let j=0;j<pts.length;j++)if(j!==i&&Math.hypot(pts[j].x-x,pts[j].y-y)<s.sp){ok=false;break}
+    if(ok){p.x=x;p.y=y;break}}});
+  return{pts,sp:d0};
+}
+function layRandom(s,r){
+  let sp=s.sp, best=[];
+  for(let attempt=0;attempt<14;attempt++){
+    const pts=[];let tries=0;
+    while(pts.length<s.N&&tries<25000){tries++;
+      const x=s.ib.x0+r()*(s.ib.x1-s.ib.x0),y=s.ib.y0+r()*(s.ib.y1-s.ib.y0);
+      if(!valid(s,x,y))continue;
+      let ok=true;for(const p of pts){if((p.x-x)**2+(p.y-y)**2<sp*sp){ok=false;break}}
+      if(ok)pts.push({x,y});
+    }
+    if(pts.length===s.N)return{pts,sp};
+    if(pts.length>best.length)best=pts;
+    sp=Math.max(s.hardMin,sp*0.93);
+  }
+  return{pts:best.concat(laySunflower(s,r).pts.slice(best.length)),sp};
+}
+function layRings(s,r){
+  const pts=[];
+  if(s.shape!=='circle'){
+    // сетка по площади контура: уменьшаем шаг, пока внутрь не поместятся все точки
+    const b=s.ib,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;let step=Math.sqrt(polyArea(s.innerP)/s.N)*1.2,cand=[];
+    for(let it=0;it<40;it++){cand=[];const nx=Math.floor((b.x1-b.x0)/step),ny=Math.floor((b.y1-b.y0)/step);
+      for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=cx+(i-nx/2)*step,y=cy+(j-ny/2)*step;if(inside(s,x,y))cand.push({x,y})}
+      if(cand.length>=s.N)break;step*=0.94}
+    cand.sort((p,q)=>Math.hypot(p.x-cx,p.y-cy)-Math.hypot(q.x-cx,q.y-cy));
+    return{pts:cand.slice(0,s.N),sp:step};
+  }
+  if(s.N<=6){const off=r()*Math.PI*2;for(let i=0;i<s.N;i++){const a=off+i*2*Math.PI/s.N;pts.push({x:Math.sin(a)*s.inner*0.7,y:Math.cos(a)*s.inner*0.7})}return{pts,sp:null}}
+  const k=Math.max(1,Math.round(Math.sqrt(s.N/3)));
+  const wsum=k*(k+1)/2;let counts=[],acc=0;
+  for(let j=1;j<=k;j++){counts.push(Math.floor(s.N*j/wsum));acc+=counts[j-1]}
+  let rem=s.N-acc;for(let j=k-1;rem>0;j=(j-1+k)%k){counts[j]++;rem--}
+  counts.forEach((c,j)=>{const rad=s.inner*(j+1)/k,off=r()*Math.PI*2;
+    for(let i=0;i<c;i++){const a=off+i*2*Math.PI/c;pts.push({x:Math.sin(a)*rad,y:Math.cos(a)*rad})}});
+  return{pts,sp:null};
+}
+function laySpiral(s,r){
+  // точки по спирали от края к центру, шаг по дуге не меньше минимального
+  const b=s.ib,ax=(b.x1-b.x0)/2,ay=(b.y1-b.y0)/2,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,pts=[];
+  const turns=Math.max(1.2,Math.min(4,s.N/9)),off=r()*Math.PI*2;
+  for(let i=0;i<s.N;i++){const t=s.N>1?i/(s.N-1):0,rad=1-0.88*t,a=off+t*turns*2*Math.PI;
+    const p={x:cx+Math.sin(a)*rad*ax,y:cy+Math.cos(a)*rad*ay,k:i};clampIn(s,p);pts.push(p)}
+  return{pts,sp:null};
+}
+function layRows(s,r){
+  const b=s.ib,W=b.x1-b.x0,H=b.y1-b.y0;const rows=Math.max(1,Math.min(4,Math.round(H/Math.max(s.hardMin*1.6,W/Math.max(1,s.N)*2.2))||1));
+  const pts=[];let k=0;for(let j=0;j<rows;j++){const n=Math.round(s.N*(j+1)/rows)-Math.round(s.N*j/rows);
+    const y=rows>1?b.y0+H*j/(rows-1):(b.y0+b.y1)/2,shift=rows>1&&j%2?0.5:0;
+    for(let i=0;i<n;i++){const x=b.x0+W*(n>1?(i+shift*(i<n-1?1:0))/(n-1):0.5);const p={x,y,k:k++};clampIn(s,p);pts.push(p)}}
+  return{pts,sp:null};
+}
+function laySunflower(s,r){
+  const pts=[],off=r()*Math.PI*2,b=s.ib,ax=(b.x1-b.x0)/2,ay=(b.y1-b.y0)/2,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
+  for(let i=0;i<s.N;i++){const rad=Math.sqrt((i+0.5)/s.N),a=off+i*2.399963;const p={x:cx+Math.sin(a)*rad*ax,y:cy+Math.cos(a)*rad*ay};clampIn(s,p);pts.push(p)}
+  return{pts,sp:null};
+}
+function angleOf(p){let a=Math.atan2(p.x,p.y)*180/Math.PI;if(a<0)a+=360;return a}
+function rankNorm(vals){const idx=vals.map((v,i)=>i).sort((a,b)=>vals[a]-vals[b]||a-b);const t=new Array(vals.length);const n=vals.length;idx.forEach((k,rk)=>t[k]=n>1?rk/(n-1):0);return t}
+
+/* ---------- collisions ---------- */
+function collide(s,a,b){
+  const d=Math.hypot(a.x-b.x,a.y-b.y);
+  const a0=a.h-s.pH,b0=b.h-s.pH;
+  if(d<s.pD+10){const gap=Math.max(a0-b.h,b0-a.h);if(gap<20)return true}
+  // провод нижнего проходит сквозь верхний плафон
+  if(d<s.pD/2+6){ if(a.h>b.h&&b.h<a0)return true; if(b.h>a.h&&a.h<b0)return true; }
+  return false;
+}
+function countCollisions(s,pts){let c=[];for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)if(collide(s,pts[i],pts[j]))c.push([i,j]);return c}
+function okFor(s,pts,i){for(let j=0;j<pts.length;j++)if(j!==i&&collide(s,pts[i],pts[j]))return false;return true}
+function resolve(s,pts,r){
+  for(let iter=0;iter<300;iter++){
+    const cs=countCollisions(s,pts);if(!cs.length)return 0;
+    let fixed=false;
+    for(const [i,j] of cs){
+      for(const who of [j,i]){
+        const order=pts.map((_,k)=>k).filter(k=>k!==who).sort(()=>r()-0.5);
+        for(const k of order){const t=pts[who].h;pts[who].h=pts[k].h;pts[k].h=t;
+          if(okFor(s,pts,who)&&okFor(s,pts,k)){fixed=true;break}
+          pts[k].h=pts[who].h;pts[who].h=t;}
+        if(fixed)break;
+      }
+      if(fixed)break;
+    }
+    if(!fixed)return cs.length;
+  }
+  return countCollisions(s,pts).length;
+}
+
+/* ---------- model ---------- */
+function build(){
+  const s=withGeometry(readState()),r=rng(s.seed*9973+17);
+  const lay=s.layout==='rings'?layRings(s,r):s.layout==='sunflower'?laySunflower(s,r):s.layout==='spiral'?laySpiral(s,r):s.layout==='rows'?layRows(s,r):s.layout==='even'?layEven(s,r):layRandom(s,r);
+  let pts=lay.pts.map((p,i)=>({x:p.x,y:p.y,k:p.k!==undefined?p.k:i}));
+  const badPts=fixPoints(s,pts);
+  pts.forEach(p=>{p.r=Math.hypot(p.x,p.y);p.a=p.r<0.5?0:angleOf(p)});
+  // нумерация: по часовой стрелке от метки 0°
+  pts.sort((a,b)=>a.a-b.a||a.r-b.r);
+  const R=Math.max(1,...pts.map(p=>p.r));
+  let score;
+  switch(s.pattern){
+    case 'cone':score=pts.map(p=>-p.r);break;
+    case 'funnel':score=pts.map(p=>p.r);break;
+    case 'spiral':score=s.layout==='spiral'?pts.map(p=>p.k):pts.map(p=>p.a-p.r/R*360);break;
+    case 'tier':score=pts.map(p=>-p.r);break;
+    case 'wave':score=pts.map(p=>Math.sin(p.a*Math.PI/90)+0.4*p.r/R);break;
+    case 'slope':score=pts.map(p=>p.x);break;
+    default:score=pts.map(()=>r());
+  }
+  let t=rankNorm(score);
+  if(s.pattern==='tier'){
+    // ярусы: точки группируются по расстоянию от центра, у каждого яруса одна высота
+    const T=Math.max(2,Math.min(8,Math.round(Math.sqrt(s.N/3))+1)),rs=pts.map(p=>p.r),rmax=Math.max(1,...rs);
+    t=pts.map(p=>{const tier=Math.min(T-1,Math.floor((1-p.r/rmax)*T*0.999));return T>1?tier/(T-1):0});
+  }else if(s.chaos>0&&s.pattern!=='random')t=rankNorm(t.map(v=>(1-s.chaos)*v+s.chaos*r()));
+  pts.forEach((p,i)=>{p.h=Math.round((s.hTop+t[i]*(s.hBot-s.hTop))/10)*10});
+  const unresolved=resolve(s,pts,r);
+  // группы: секторы по углу
+  const groups=[];const per=s.N/s.G;
+  for(let g=0;g<s.G;g++){const from=Math.round(g*per),to=Math.round((g+1)*per);groups.push({idx:[],id:g})}
+  pts.forEach((p,i)=>{const g=Math.min(s.G-1,Math.floor(i/per+1e-9));p.g=g;groups[g].idx.push(i)});
+  groups.forEach(gr=>{
+    if(s.G===1){gr.jx=0;gr.jy=0}
+    else{gr.jx=gr.idx.reduce((a,i)=>a+pts[i].x,0)/gr.idx.length;gr.jy=gr.idx.reduce((a,i)=>a+pts[i].y,0)/gr.idx.length;
+      // точка соединения — ближе к центру, чтобы провод к драйверу был короче
+      gr.jx*=0.7;gr.jy*=0.7;}
+    gr.jumper=s.G===1?0:Math.ceil((Math.hypot(gr.jx,gr.jy)*s.routeK+s.connRes)/10)*10;
+    // порядок для последовательного соединения
+    const left=gr.idx.slice();const order=[];let cx=gr.jx,cy=gr.jy;
+    while(left.length){let bi=0,bd=Infinity;left.forEach((k,ii)=>{const d=Math.hypot(pts[k].x-cx,pts[k].y-cy);if(d<bd){bd=d;bi=ii}});
+      const k=left.splice(bi,1)[0];order.push(k);cx=pts[k].x;cy=pts[k].y}
+    gr.order=order;
+    gr.W=gr.idx.length*s.pW;
+  });
+  pts.forEach(p=>{const gr=groups[p.g];
+    p.visible=Math.max(0,p.h-s.pH-s.cH);
+    p.route=Math.hypot(p.x-gr.jx,p.y-gr.jy)*s.routeK;
+    p.cable=Math.ceil((p.visible+s.cH+p.route+s.connRes+s.adjRes)/10)*10;});
+  // фактический минимальный шаг
+  let minD=Infinity;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)minD=Math.min(minD,Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y));
+  return{s,pts,groups,unresolved,badPts,minD:isFinite(minD)?minD:0,spUsed:lay.sp};
+}
+
+/* ---------- plan SVG ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function gcol(g){return 'var(--g'+(g%6+1)+')'}
+function renderPlan(){
+  const {s,pts,groups}=model,svg=$('plan');svg.innerHTML='';
+  const Vx=s.hx+60,Vy=s.hy+60;
+  svg.setAttribute('viewBox',`${-Vx} ${-Vy} ${2*Vx} ${2*Vy}`);svg.style.aspectRatio=(Vx/Vy).toFixed(3);
+  const fs=Math.max(11,Math.min(2*s.half*0.026,(model.minD||60)*0.34));
+  const poly=(P,attrs)=>el('path',Object.assign({d:'M'+P.map(p=>p.x.toFixed(1)+' '+(-p.y).toFixed(1)).join(' L')+' Z'},attrs),svg);
+  // накладка, стенка корпуса, граница отверстий
+  poly(s.outer,{fill:'var(--accent-soft)',stroke:'var(--accent)','stroke-width':1.5,'stroke-dasharray':'2 4'});
+  poly(s.body,{fill:'var(--surface2)',stroke:'var(--ink)','stroke-width':3});
+  poly(s.innerP,{fill:'none',stroke:'var(--accent)','stroke-width':1.2,'stroke-dasharray':'6 5'});
+  el('line',{x1:-s.hx,y1:0,x2:s.hx,y2:0,stroke:'var(--line)','stroke-dasharray':'8 8','stroke-width':1.2},svg);
+  el('line',{x1:0,y1:-s.hy,x2:0,y2:s.hy,stroke:'var(--line)','stroke-dasharray':'8 8','stroke-width':1.2},svg);
+  // метка 0°
+  const mk=bbox(s.outer).y1+8;el('path',{d:`M0 ${-mk} l-10 -18 h20 z`,fill:'var(--accent)'},svg);
+  const t0=el('text',{x:16,y:-mk-6,'font-size':fs,fill:'var(--accent)'},svg);t0.textContent='0°';
+  // косынки
+  s.gussets.forEach(g=>{el('line',{x1:g.x1,y1:-g.y1,x2:g.x2,y2:-g.y2,stroke:'var(--muted)','stroke-width':3,'stroke-linecap':'butt'},svg)});
+  s.vents.forEach(v=>{el('circle',{cx:v.x,cy:-v.y,r:Math.max(4,s.ventD/2),fill:'var(--surface)',stroke:'var(--accent)','stroke-width':1.5},svg)});
+  // провода
+  groups.forEach(gr=>{
+    gr.idx.forEach(i=>el('line',{x1:pts[i].x,y1:-pts[i].y,x2:gr.jx,y2:-gr.jy,stroke:gcol(gr.id),'stroke-width':1.6,'stroke-opacity':.45},svg));
+    if(s.G>1){el('line',{x1:gr.jx,y1:-gr.jy,x2:0,y2:0,stroke:gcol(gr.id),'stroke-width':3,'stroke-dasharray':'8 5'},svg);
+      el('rect',{x:gr.jx-7,y:-gr.jy-7,width:14,height:14,transform:`rotate(45 ${gr.jx} ${-gr.jy})`,fill:gcol(gr.id)},svg);}
+  });
+  el('rect',{x:-13,y:-13,width:26,height:26,rx:3,fill:'var(--ink)'},svg);
+  const td=el('text',{x:0,y:fs*0.35,'font-size':fs*0.95,'text-anchor':'middle',fill:'var(--surface)','font-weight':600},svg);td.textContent='Д';
+  // крепёж M5
+  s.mounts.forEach(m=>{el('circle',{cx:m.x,cy:-m.y,r:s.mountZone/2,fill:'none',stroke:'var(--ink)','stroke-width':1,'stroke-dasharray':'3 2'},svg);
+    el('circle',{cx:m.x,cy:-m.y,r:s.mountHole/2,fill:'var(--ink)'},svg);});
+  // отверстия подвесов
+  pts.forEach((p,i)=>{
+    const g=el('g',{style:'cursor:pointer'},svg);g.addEventListener('click',()=>select(i));
+    const sel=i===selected;
+    el('circle',{cx:p.x,cy:-p.y,r:s.nutZone/2,fill:gcol(p.g),'fill-opacity':sel?.45:.18,stroke:sel?'var(--ink)':gcol(p.g),'stroke-width':sel?2.5:1},g);
+    el('circle',{cx:p.x,cy:-p.y,r:s.pD/2,fill:'none',stroke:'var(--plaf)','stroke-width':1.6,'stroke-dasharray':'5 3'},g);
+    el('circle',{cx:p.x,cy:-p.y,r:s.holeD/2,fill:'var(--ink)'},g);
+    // подпись снаружи от центра, чтобы не закрывать отверстие
+    const off=Math.max(s.nutZone/2,s.pD/2,fs*0.6)+fs*0.2;
+    const lx=p.x+off*0.7,ly=-p.y-off*0.45;
+    const a=el('text',{x:lx,y:ly,'font-size':fs,fill:'var(--ink)','font-weight':600},g);a.textContent=i+1;
+    const b=el('text',{x:lx,y:ly+fs*0.95,'font-size':fs*0.75,fill:'var(--muted)'},g);b.textContent=Math.round(p.h/10);
+  });
+}
+
+/* ---------- table, groups, chips ---------- */
+function fmt(n){return Math.round(n).toLocaleString('ru-RU')}
+function renderTable(){
+  const {s,pts,groups}=model;const tb=$('tbody');tb.innerHTML='';
+  pts.forEach((p,i)=>{const tr=document.createElement('tr');if(i===selected)tr.className='sel';
+    tr.innerHTML=`<td><b>${i+1}</b></td><td><span class="dot" style="background:${gcol(p.g)}"></span>${p.g+1}</td><td>${fmt(p.r)}</td><td>${p.a.toFixed(1)}</td><td>${fmt(p.x)}</td><td>${fmt(p.y)}</td><td>${fmt(p.h)}</td><td>${fmt(p.visible)}</td><td>${fmt(p.route)}</td><td><b>${fmt(p.cable)}</b></td>`;
+    tr.addEventListener('click',()=>select(i));tb.appendChild(tr)});
+  const total=pts.reduce((a,p)=>a+p.cable,0),jump=groups.reduce((a,g)=>a+g.jumper,0);
+  $('tfoot').innerHTML=`<tr><td colspan="9" style="text-align:left">Итого провод подвесов${s.G>1?` + перемычки к драйверу (${fmt(jump)} мм)`:''}</td><td>${((total+jump)/1000).toFixed(2)} м</td></tr>`;
+}
+function renderGroups(){
+  const {s,pts,groups}=model,box=$('groupsBox');box.innerHTML='';
+  $('wiringHint').textContent=s.wiring==='series'?'последовательно · порядок от точки соединения':'параллельно · все на одну колодку группы';
+  groups.forEach(gr=>{
+    const n=gr.idx.length,d=document.createElement('div');d.className='grp';d.style.borderLeftColor=gcol(gr.id);
+    const elec=s.wiring==='series'?`${n} шт · ${gr.W.toFixed(1)} Вт · ${(n*s.pU).toFixed(1)} В на цепь`:`${n} шт · ${gr.W.toFixed(1)} Вт · ${(gr.W/s.pU).toFixed(2)} А при ${s.pU} В`;
+    const seq=s.wiring==='series'?gr.order.map(i=>i+1).join(' → '):gr.idx.map(i=>i+1).join(', ');
+    d.innerHTML=`<div class="grp-top">Группа ${gr.id+1}<span>${elec}</span></div><div class="grp-order">${seq}</div>${s.G>1?`<div class="hint">Перемычка от точки соединения к драйверу: ${fmt(gr.jumper)} мм</div>`:''}`;
+    box.appendChild(d)});
+  const hw=document.createElement('div');hw.className='grp';hw.style.borderLeftColor='var(--ink)';
+  const hd=v=>String(v).replace('.',',');
+  hw.innerHTML=`<div class="grp-top">Сверловка и крепёж основания</div>
+  <div class="hint" style="color:var(--ink)">Отверстия Ø${hd(s.holeD)} мм под цанговый держатель — ${pts.length} шт<br>
+  Цанговый держатель ${pts.length} шт · гроверная шайба ${pts.length} шт · гайка шестигранная ${pts.length} шт<br>
+  Отверстия Ø${hd(s.mountHole)} мм под крепёж пластины — ${s.mountN} шт, радиус ${fmt(s.mountR)} мм, от ${fmt(s.mountA)}° через ${s.mountN?fmt(360/s.mountN):0}°<br>
+  Болт или шпилька M5 — ${s.mountN} шт · гайка M5 — ${s.mountN} шт<br>
+  Косынки (уголок нерж. ${String(s.gusW).replace('.',',')} мм, полка ${fmt(s.gusL)} мм): ${s.gusN} шт — периметр ${fmt(s.per)} мм, шаг ~${s.gusN?fmt(s.per/s.gusN):0} мм<br>
+  Вентиляция в боковой стенке: ${s.ventN} × Ø${String(s.ventD).replace('.',',')} мм, между косынками</div>`;
+  box.appendChild(hw);
+}
+function renderChips(){
+  const {s,pts,groups,unresolved,minD}=model;
+  const total=pts.reduce((a,p)=>a+p.cable,0)+groups.reduce((a,g)=>a+g.jumper,0);
+  const W=pts.length*s.pW,floor=s.ceil-s.hBot;
+  const chips=[
+    ['Подвесов',pts.length,''],['Диапазон низа',`${fmt(s.hTop)}–${fmt(s.hBot)}`,'мм от потолка'],
+    ['Провод всего',(total/1000).toFixed(1),'м с запасами'],['Мощность',W.toFixed(0),'Вт'],
+    ['Мин. шаг точек',fmt(minD),'мм',minD<s.hardMin-0.5?'warn':''],
+    ['До пола',fmt(floor),'мм под нижним',floor<2000?'warn':'ok'],
+    ['Пересечения',unresolved?unresolved:'нет','',unresolved?'warn':'ok'],
+    ['Сверловка',`${pts.length}×Ø${String(s.holeD).replace('.',',')} + ${s.mountN}×Ø${String(s.mountHole).replace('.',',')}`,'']];
+  $('chips').innerHTML=chips.map(c=>`<div class="chip ${c[3]||''}"><b>${c[1]}</b><small>${c[0]}${c[2]?' · '+c[2]:''}</small></div>`).join('');
+  const w=[];
+  if(s.hTop<s.cH+s.pH+50)w.push('Верхний подвес почти упирается в основание: видимого провода меньше 5 см.');
+  if(minD<s.hardMin-0.5)w.push(`Минимальное расстояние между отверстиями ${fmt(minD)} мм, а нужно не меньше ${fmt(s.hardMin)} мм (плафон ${fmt(s.pD)} + зазор ${fmt(s.gapP)}, зона гайки ${fmt(s.nutZone)}). Уменьшите количество подвесов или увеличьте основание.`);
+  if(unresolved)w.push(`Осталось пересечений плафонов или проводов: ${unresolved}. Попробуйте другой номер варианта или увеличьте диапазон высот.`);
+  if(model.badPts)w.push(`Точек, которые не удалось развести с крепежом и косынками: ${model.badPts}. Уменьшите количество подвесов или шаг, либо сдвиньте крепёж.`);
+  const note=$('stageNote');
+  if(s.interior==='table'){
+    const clr=s.ceil-s.tH-s.hBot,nCh=chairLayout(s).length;
+    const tsz=s.tShape==='round'?'Ø'+fmt(s.tL):fmt(s.tL)+'×'+fmt(s.tW);
+    const bad=clr<600||clr>1100;
+    note.innerHTML=`Стол ${tsz} · ${nCh} ${nCh%10===1&&nCh%100!==11?'стул':(nCh%10>=2&&nCh%10<=4&&(nCh%100<12||nCh%100>14)?'стула':'стульев')} · от низа люстры до стола <b class="${bad?'bad':''}">${fmt(clr)} мм</b>`;note.hidden=false;
+    if(clr<0)w.push('Нижние подвесы уходят ниже столешницы. Нажмите «Повесить над столом».');
+    else if(clr<600)w.push(`Низ люстры всего в ${fmt(clr)} мм над столом: будет мешать обзору сидящим. Обычно 700–900 мм.`);
+    else if(clr>1100)w.push(`Низ люстры в ${fmt(clr)} мм над столом: композиция «оторвётся» от стола. Обычно 700–900 мм.`);
+    const tw=s.tShape==='rect'||s.tShape==='oval'?[s.tL,s.tW]:[s.tL,s.tL];
+    if(2*s.hx>tw[0]-300||2*s.hy>tw[1]-300)w.push(`Люстра (${sizeText(s,0)} мм) почти равна столу или шире его. Рекомендуем габарит на 30–60 см меньше столешницы.`);
+  }else{note.hidden=true;note.textContent='';
+    if(floor<2000)w.push('Нижний подвес ниже 2 м от пола. Проверьте, что под люстрой не ходят люди.');}
+  if(s.hBot>s.ceil)w.push('Нижний подвес ниже уровня пола.');
+  $('warnings').innerHTML=w.map(x=>`<li>${x}</li>`).join('');
+  $('specLine').textContent=`накладка ${sizeText(s,0)} · корпус ${sizeText(s,s.off)} мм · ${pts.length} подвесов · низ ${s.hTop}–${s.hBot} мм от потолка · вариант #${s.seed}`;
+}
+
+/* ---------- 3D (собственная отрисовка на canvas, без внешних библиотек) ---------- */
+let three=null;
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function init3D(){
+  const host=$('view3d');host.innerHTML='';
+  const cv=document.createElement('canvas');host.appendChild(cv);
+  const ctx=cv.getContext('2d');
+  if(!ctx){host.innerHTML='<div class="stage-fallback">Браузер не поддерживает рисование, 3D-просмотр недоступен.</div>';return}
+  three={cv,ctx,w:1,h:1,dpr:1,view:'persp',cam:{theta:0.8,phi:2.0,radius:3,tx:0,ty:-1.4,tz:0},hits:[],dirty:true};
+  let lastW=0,lastH=0;const ro=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(Math.abs(w-lastW)>2||Math.abs(h-lastH)>40){lastW=w;lastH=h;if(model)setView(three.view)}three.dirty=true});ro.observe(host);
+  const c=three.cam,ptr=new Map();let pinch=0,down=null;
+  cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});down={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+  cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId);
+    if(ptr.size===1){c.theta-=(e.clientX-p.x)*0.009;c.phi+=(e.clientY-p.y)*0.009}
+    ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptr.size===2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0&&d>0)c.radius*=pinch/d;pinch=d}
+    three.dirty=true});
+  const end=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;
+    if(e.type==='pointerup'&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&ptr.size===0){
+      const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;
+      for(const h of three.hits){const d=segDist(x,y,h.x1,h.y1,h.x2,h.y2)-h.r;if(d<bd){bd=d;best=h.i}}
+      if(best>=0&&bd<14){select(best);const row=$('tbody').children[best];if(row)row.scrollIntoView({block:'nearest'})}}
+    if(e.type!=='pointermove')down=null};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('wheel',e=>{e.preventDefault();c.radius*=Math.exp(e.deltaY*0.001);three.dirty=true},{passive:false});
+  (function loop(){requestAnimationFrame(loop);if(three&&three.dirty&&model){three.dirty=false;draw3D()}})();
+}
+function render3D(keepCam){if(!three)return;if(!keepCam)setView(three.view);three.dirty=true}
+function setView(v){
+  if(!three||!model)return;three.view=v;const {s}=model,c=three.cam;
+  const midY=-(s.hTop+s.hBot)/2000,span=Math.max(2*s.half/1000,(s.hBot-s.hTop)/1000+0.6);
+  // вписать люстру в окно: от потолка до низа нижнего подвеса
+  const host=$('view3d'),w=host.clientWidth||400,h=host.clientHeight||600,vt=Math.tan(20*Math.PI/180);
+  const room=s.interior==='table'||s.person!=='none',pp=personPos(s);
+  const Wroom=Math.max(2*s.half,s.interior==='table'?Math.max(s.tL,s.tW)+1000:0,pp?2*(Math.abs(pp.x)+400):0);
+  const E=(room?s.ceil:s.hBot)/1000+0.06,Wd=(room?Wroom:2*s.half)/1000+0.06,ah=Math.max(0.5,(h-78)/h);
+  const d=Math.max((E/2)/(vt*ah),(Wd/2)/(vt*(w/h)*0.88))*1.06+Wd/2;
+  c.tx=0;c.tz=0;c.ty=-E/2;
+  if(v==='side'){c.theta=Math.PI/2;c.phi=Math.PI/2;c.radius=d}
+  else if(v==='below'){c.ty=-0.2;c.theta=0.3;c.phi=Math.PI-0.12;c.radius=Math.max(1.2,s.ceil/1000-0.5);if(s.interior==='table')c.radius=Math.max(0.8,Math.min(c.radius,(s.ceil-s.tH)/1000-0.35))}
+  else{c.theta=0.8;c.phi=room?1.38:1.85;c.radius=d}
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v?'true':'false'));
+  three.dirty=true;
+}
+function camBasis(c){
+  const sp=Math.sin(c.phi);
+  const px=c.tx+c.radius*sp*Math.sin(c.theta),py=c.ty+c.radius*Math.cos(c.phi),pz=c.tz+c.radius*sp*Math.cos(c.theta);
+  let fx=c.tx-px,fy=c.ty-py,fz=c.tz-pz;let L=Math.hypot(fx,fy,fz);fx/=L;fy/=L;fz/=L;
+  let rx=fz,ry=0,rz=-fx;L=Math.hypot(rx,rz)||1;rx/=L;rz/=L;rx=-rx;rz=-rz;
+  const ux=ry*fz-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy-ry*fx;
+  return{px,py,pz,fx,fy,fz,rx,ry,rz,ux,uy,uz,tx:c.tx,ty:c.ty,tz:c.tz};
+}
+function draw3D(){
+  const T=three,{cv,ctx}=T,c=T.cam;
+  const host=$('view3d'),w=host.clientWidth||1,h=host.clientHeight||1,dpr=Math.min(window.devicePixelRatio||1,2);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px'}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  c.phi=Math.max(0.08,Math.min(Math.PI-0.08,c.phi));c.radius=Math.max(0.3,Math.min(30,c.radius));
+  T.hits=[];drawScene(ctx,w,h,camBasis(c),{hits:T.hits,yoff:22,labels:showLabels});
+}
+// общая отрисовка сцены: перспектива (интерактив) или ортогональ (листы проекций)
+function drawScene(ctx,w,h,B,o){
+  const {s,pts}=model,{px,py,pz,fx,fy,fz,rx,ry,rz,ux,uy,uz}=B;
+  ctx.fillStyle=o.bg||cssVar('--stage')||'#1E1F22';ctx.fillRect(0,0,w,h);
+  let P;
+  if(o.ortho){const sc=o.ortho,cx=o.cx,cy=o.cy;
+    P=(x,y,z)=>({x:cx+sc*(x*rx+y*ry+z*rz),y:cy-sc*(x*ux+y*uy+z*uz),z:(x-px)*fx+(y-py)*fy+(z-pz)*fz,k:sc});}
+  else{const f=h/(2*Math.tan(20*Math.PI/180)),yo=o.yoff||0;
+    P=(x,y,z)=>{const vx=x-px,vy=y-py,vz=z-pz;const zz=vx*fx+vy*fy+vz*fz;if(zz<0.02)return null;
+      return{x:w/2+f*(vx*rx+vy*ry+vz*rz)/zz,y:h/2+yo-f*(vx*ux+vy*uy+vz*uz)/zz,z:zz,k:f/zz}};}
+  // пол
+  const floorY=-s.ceil/1000;ctx.strokeStyle='rgba(150,152,158,0.18)';ctx.lineWidth=1;
+  for(let i=-6;i<=6;i++){const a=P(i*0.5,floorY,-3),b=P(i*0.5,floorY,3),a2=P(-3,floorY,i*0.5),b2=P(3,floorY,i*0.5);
+    if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+    if(a2&&b2){ctx.beginPath();ctx.moveTo(a2.x,a2.y);ctx.lineTo(b2.x,b2.y);ctx.stroke()}}
+  drawInterior(ctx,P,px,py,pz);
+  drawPerson(ctx,P,B);
+  // основание
+  const cH=s.cH/1000,ovT=0.003,halfO=s.half/1000;let half=s.bodyHalf/1000,OL=s.body;
+  const ring=(y)=>{const out=[];const src=OL.length>100?OL.filter((_,i)=>i%2===0):OL;for(let i=0;i<=src.length;i++){const q=src[i%src.length];const p=P(q.x/1000,y,-q.y/1000);if(p)out.push(p)}return out};
+  const bot=ring(-cH),top=ring(0);
+  if(bot.length>2){ctx.fillStyle='#8E6E3E';ctx.strokeStyle='#C9A15A';ctx.lineWidth=1.2;
+    if(top.length>2){ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='#6E552F';ctx.fill()}
+    // боковая стенка
+    ctx.fillStyle='#A8844C';for(let i=0;i<Math.min(top.length,bot.length)-1;i++){ctx.beginPath();ctx.moveTo(top[i].x,top[i].y);ctx.lineTo(top[i+1].x,top[i+1].y);ctx.lineTo(bot[i+1].x,bot[i+1].y);ctx.lineTo(bot[i].x,bot[i].y);ctx.closePath();ctx.fill()}
+    ctx.beginPath();bot.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+    const bc=P(0,-cH,0);const g=ctx.createRadialGradient(bc?bc.x:w/2,bc?bc.y:h/2,2,bc?bc.x:w/2,bc?bc.y:h/2,Math.max(10,(bc?bc.k:100)*half));
+    g.addColorStop(0,'#D9B777');g.addColorStop(1,'#8A6A3A');ctx.fillStyle=g;ctx.fill();ctx.stroke()}
+  // декоративная накладка
+  half=halfO;OL=s.outer;const ot=ring(-cH),ob=ring(-cH-ovT);
+  if(ob.length>2){for(let i=0;i<Math.min(ot.length,ob.length)-1;i++){ctx.beginPath();ctx.moveTo(ot[i].x,ot[i].y);ctx.lineTo(ot[i+1].x,ot[i+1].y);ctx.lineTo(ob[i+1].x,ob[i+1].y);ctx.lineTo(ob[i].x,ob[i].y);ctx.closePath();ctx.fillStyle='#B8924F';ctx.fill()}
+    ctx.beginPath();ob.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+    const oc=P(0,-cH-ovT,0);const g2=ctx.createRadialGradient(oc?oc.x:w/2,oc?oc.y:h/2,2,oc?oc.x:w/2,oc?oc.y:h/2,Math.max(10,(oc?oc.k:100)*halfO));
+    g2.addColorStop(0,'#E6C98C');g2.addColorStop(0.7,'#C29B55');g2.addColorStop(1,'#9C7A40');ctx.fillStyle=g2;ctx.fill();ctx.strokeStyle='#E2C27E';ctx.lineWidth=1.2;ctx.stroke()}
+  // подвесы по глубине: дальние первыми
+  const items=pts.map((p,i)=>{const x=p.x/1000,z=-p.y/1000,b=-p.h/1000,t=b+s.pH/1000;const m=P(x,(t+b)/2,z);return{i,p,x,z,b,t,d:m?m.z:-1}}).filter(o=>o.d>0).sort((a,b)=>b.d-a.d);
+  const R=s.pD/2000;
+  items.forEach(q0=>{
+    const sel=q0.i===selected;
+    const c0=P(q0.x,-cH-ovT,q0.z),ct=P(q0.x,q0.t,q0.z),cb=P(q0.x,q0.b,q0.z);if(!c0||!ct||!cb)return;
+    ctx.strokeStyle='rgba(185,187,192,0.75)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(c0.x,c0.y);ctx.lineTo(ct.x,ct.y);ctx.stroke();
+    const rt=Math.max(1.2,R*ct.k),rb=Math.max(1.2,R*cb.k);
+    let dx=cb.x-ct.x,dy=cb.y-ct.y;const dl=Math.hypot(dx,dy)||1;const nx=-dy/dl,ny=dx/dl;
+    const glow=sel?'rgba(255,150,60,0.95)':'rgba(255,205,130,0.85)';
+    ctx.save();ctx.shadowColor=glow;ctx.shadowBlur=sel?22:12;
+    // объёмная заливка: тёмные края, светлая середина, блик со стороны света
+    const shade=(a,ra,pal)=>{const g=ctx.createLinearGradient(a.x+nx*ra,a.y+ny*ra,a.x-nx*ra,a.y-ny*ra);
+      g.addColorStop(0,pal[0]);g.addColorStop(0.18,pal[1]);g.addColorStop(0.34,pal[2]);g.addColorStop(0.42,pal[3]);g.addColorStop(0.62,pal[1]);g.addColorStop(1,pal[0]);return g};
+    const GLASS=sel?['#A8561E','#FFB45E','#FFE0B0','#FFFFFF']:['#9C7038','#F6D598','#FFF3DA','#FFFFFF'];
+    const GOLD=['#5E4520','#C9A15A','#F7DDA0','#FFF6DC'];
+    const lin=shade(ct,rt,GLASS);
+    const quad=(a,ra,b,rbb,fill)=>{ctx.beginPath();ctx.moveTo(a.x+nx*ra,a.y+ny*ra);ctx.lineTo(b.x+nx*rbb,b.y+ny*rbb);ctx.lineTo(b.x-nx*rbb,b.y-ny*rbb);ctx.lineTo(a.x-nx*ra,a.y-ny*ra);ctx.closePath();ctx.fillStyle=fill;ctx.fill()};
+    // эллипс торца: чем круче смотрим снизу, тем круглее
+    const vdx=q0.x-px,vdy=q0.b-py,vdz=q0.z-pz,ratio=Math.min(1,Math.abs(vdy)/(Math.hypot(vdx,vdy,vdz)||1));
+    const ang=Math.atan2(ny,nx);
+    const cap=(q,rr,fill,stroke)=>{ctx.beginPath();ctx.ellipse(q.x,q.y,Math.max(0.6,rr),Math.max(0.4,rr*ratio),ang,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=0.6;ctx.stroke()}};
+    // искры внутри стекла (как пузырьки в Ice)
+    const sparkles=(a,ra,b,rbb)=>{const len=Math.hypot(b.x-a.x,b.y-a.y);const n=Math.min(60,Math.floor(len/3));let sd=q0.i*7919+13;
+      const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+      ctx.save();ctx.shadowBlur=0;for(let k=0;k<n;k++){const t=rnd(),w=(rnd()*2-1)*0.75,rr=ra+(rbb-ra)*t;
+        const x=a.x+(b.x-a.x)*t+nx*rr*w,y=a.y+(b.y-a.y)*t+ny*rr*w;ctx.fillStyle='rgba(255,255,255,'+(0.35+rnd()*0.55).toFixed(2)+')';
+        ctx.beginPath();ctx.arc(x,y,Math.max(0.4,rr*0.16*(0.5+rnd())),0,Math.PI*2);ctx.fill()}ctx.restore()};
+    if(s.pShape==='sphere'){const m=P(q0.x,(q0.t+q0.b)/2,q0.z);const rr=Math.max(2,R*m.k);const rg=ctx.createRadialGradient(m.x-rr*0.35,m.y-rr*0.35,rr*0.05,m.x,m.y,rr);
+      rg.addColorStop(0,'#FFFFFF');rg.addColorStop(0.25,'#FFF3DA');rg.addColorStop(0.7,sel?'#FFB45E':'#F2CF8E');rg.addColorStop(1,sel?'#A8561E':'#9C7038');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(m.x,m.y,rr,0,Math.PI*2);ctx.fill()}
+    else if(s.pShape==='cone'){quad(ct,rt*0.12,cb,rb,lin);cap(cb,rb,'#FFF6E2')}
+    else if(s.pShape==='drop'){ctx.beginPath();const N=20;const side=[];for(let i=0;i<=N;i++){const t=i/N,yy=q0.b+t*(q0.t-q0.b),q=P(q0.x,yy,q0.z),rr=R*q.k*Math.pow(Math.sin(Math.PI*Math.pow(t,0.7)),0.85);side.push([q,rr])}
+      side.forEach(([q,rr],i)=>i?ctx.lineTo(q.x+nx*rr,q.y+ny*rr):ctx.moveTo(q.x+nx*rr,q.y+ny*rr));for(let i=N;i>=0;i--){const [q,rr]=side[i];ctx.lineTo(q.x-nx*rr,q.y-ny*rr)}ctx.closePath();
+      const mid=side[Math.round(N*0.37)];ctx.fillStyle=shade(mid[0],mid[1],GLASS);ctx.fill()}
+    else if(s.pShape==='photo'&&photo.canvas){drawPhotoPendant(ctx,P,q0,ct,cb,rt,rb,ratio,ang,nx,ny,R,py,sel)}
+    else if(s.pShape==='ice'){const capH=Math.min(s.pH/1000*0.22,0.09);const cm=P(q0.x,q0.t-capH,q0.z);const rm=Math.max(1.2,R*cm.k);
+      quad(cm,rm*0.96,cb,rb*0.96,lin);cap(cb,rb*0.96,sel?'#FFE2B8':'#FFF8EA');
+      ctx.restore();ctx.save();sparkles(cm,rm*0.96,cb,rb*0.96);
+      quad(ct,rt*1.04,cm,rm*1.04,shade(ct,rt*1.04,GOLD));cap(cm,rm*1.04,'#B38A48');cap(ct,rt*1.04,'#E8C987','#8C6A32')}
+    else{quad(ct,rt,cb,rb,lin);cap(cb,rb,'#FFF6E2');ctx.restore();ctx.save();cap(ct,rt,'#C9A15A','#8C6A32')}
+    ctx.restore();
+    if(o.hits)o.hits.push({i:q0.i,x1:ct.x,y1:ct.y,x2:cb.x,y2:cb.y,r:Math.max(rt,rb)});
+    if(o.labels){const lx=cb.x,ly=cb.y+Math.max(9,rb+8);ctx.font='600 11px "JetBrains Mono", ui-monospace, monospace';const tw=ctx.measureText(String(q0.i+1)).width+10;
+      ctx.fillStyle=sel?'rgba(207,168,104,0.95)':'rgba(20,20,22,0.8)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(lx-tw/2,ly-8,tw,16,6);else ctx.rect(lx-tw/2,ly-8,tw,16);ctx.fill();
+      ctx.fillStyle=sel?'#1B1C1E':'#F3E6CF';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(q0.i+1),lx,ly+0.5)}
+  });
+}
+
+/* ---------- wiring up ---------- */
+function select(i){selected=i===selected?-1:i;renderPlan();renderTable();render3D(true)}
+function constrSummary(s){
+  const d=v=>String(v).replace('.',',');
+  $('constrSum').textContent=`${s.bottom==='welded'?'дно-накладка':'накладка отдельно'} · корпус ${sizeText(s,s.off)} · отв. Ø${d(s.holeD)} · M5×${s.mountN} · косынки ~${s.gusStep} мм · вент. ${s.ventN}×Ø${d(s.ventD)}`;
+}
+const CTYPES={random:{layout:'even',pattern:'random'},spiral:{layout:'spiral',pattern:'spiral',chaos:0},tier:{layout:'rings',pattern:'tier'},cone:{layout:'even',pattern:'cone',chaos:10},row:{shape:'rect',layout:'rows',pattern:'wave',chaos:20}};
+function applyCtype(){const c=CTYPES[$('ctype').value];if(!c)return;for(const k in c){$(k).value=c[k]}if(c.chaos!==undefined)$('chaosVal').textContent=c.chaos+'%';shapeFields();markDirty()}
+function shapeFields(){const sh=$('shape').value,lw=sh==='rect'||sh==='oval';
+  $('fD').hidden=lw;$('fL').hidden=!lw;$('fW').hidden=!lw;
+  $('canopyDLabel').textContent=sh==='square'?'Сторона накладки':'Диаметр накладки';
+  const ts=$('tShape').value;$('fTW').hidden=ts==='round';$('tLLabel').textContent=ts==='round'?'Диаметр стола':'Длина стола';}
+function update(keepCam){
+  $('chaosVal').textContent=$('chaos').value+'%';
+  $('pH').disabled=val('pShape')==='sphere';
+  if(val('pShape')==='sphere'&&applied.pD!==undefined){$('pH').value=applied.pH=applied.pD}
+  shapeFields();
+  model=build();constrSummary(model.s);
+  const rk=[model.s.interior,model.s.person,model.s.ceil,model.s.tL,model.s.tW,model.s.tShape].join('|');
+  if(rk!==update.rk){if(update.rk!==undefined)keepCam=false;update.rk=rk}if(selected>=model.pts.length)selected=-1;
+  renderPlan();renderTable();renderGroups();renderChips();render3D(keepCam);
+  if(typeof scheduleSheet==='function'&&$('sheetImg'))scheduleSheet();
+}
+let deb;
+const controls=()=>[...$('form').querySelectorAll('input:not([type=file]):not([data-free]),select:not([data-free])')];
+function captureAll(){controls().forEach(e=>{applied[e.id]=e.value})}
+function markDirty(){
+  let any=false;
+  $('form').querySelectorAll('fieldset').forEach(fs=>{let d=false;
+    fs.querySelectorAll('input:not([type=file]):not([data-free]),select:not([data-free])').forEach(e=>{const ch=String(applied[e.id])!==String(e.value);e.closest('.field')?.classList.toggle('changed',ch);if(ch)d=true});
+    const b=fs.querySelector('[data-apply]');if(b){b.classList.toggle('pending',d);b.previousElementSibling.hidden=!d}if(d)any=true});
+  $('allNote').hidden=!any;
+}
+function applyIn(root){root.querySelectorAll('input:not([type=file]):not([data-free]),select:not([data-free])').forEach(e=>{applied[e.id]=e.value});markDirty();update(true)}
+$('form').addEventListener('input',e=>{if(e.target.id==='chaos')$('chaosVal').textContent=e.target.value+'%';markDirty()});
+$('form').addEventListener('change',e=>{if(e.target.id==='ctype')applyCtype();else if(['layout','pattern'].includes(e.target.id))$('ctype').value='custom';shapeFields();markDirty()});
+$('form').addEventListener('click',e=>{const b=e.target.closest('[data-apply]');if(b)applyIn(b.closest('fieldset'))});
+$('form').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();applyIn(e.target.closest('fieldset'))}});
+$('btnApplyAll').addEventListener('click',()=>applyIn($('form')));
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('btnShuffle').addEventListener('click',()=>{$('seed').value=applied.seed=String(1+Math.floor(Math.random()*99998));selected=-1;markDirty();update(true)});
+$('btnExample').addEventListener('click',()=>{for(const k in DEFAULTS){const e=$(k);if(e)e.value=DEFAULTS[k]}captureAll();selected=-1;markDirty();update(false)});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+$('btnLabels').addEventListener('click',()=>{showLabels=!showLabels;$('btnLabels').setAttribute('aria-pressed',String(showLabels));render3D(true)});
+['photo','photoCam'].forEach(id=>$(id).addEventListener('change',e=>{handleFile(e.target.files&&e.target.files[0]);e.target.value=''}));
+$('btnCopy').addEventListener('click',()=>{
+  const {pts,groups}=model;
+  const head=['№','Группа','Радиус, мм','Угол, °','X, мм','Y, мм','Низ от потолка, мм','Видимый провод, мм','В основании, мм','Отрезать провод, мм'];
+  const rows=pts.map((p,i)=>[i+1,p.g+1,Math.round(p.r),p.a.toFixed(1).replace('.',','),Math.round(p.x),Math.round(p.y),p.h,Math.round(p.visible),Math.round(p.route),p.cable]);
+  groups.forEach(g=>{if(g.jumper)rows.push(['Перемычка гр. '+(g.id+1),'','','','','','','','',g.jumper])});
+  const txt=[head].concat(rows).map(r=>r.join('\t')).join('\n');
+  const done=m=>{$('toast').textContent=m;setTimeout(()=>$('toast').textContent='',2500)};
+  try{navigator.clipboard.writeText(txt).then(()=>done('Скопировано. Вставьте в Excel.'),()=>done('Не удалось скопировать: выделите таблицу вручную.'))}catch(_){done('Не удалось скопировать: выделите таблицу вручную.')}
+});
+const mo=new MutationObserver(()=>render3D(true));mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render3D(true))}catch(_){}
+
+try{if(localStorage.getItem('constrOpen')==='1')$('constrBox').open=true}catch(_){}
+$('constrBox').addEventListener('toggle',()=>{try{localStorage.setItem('constrOpen',$('constrBox').open?'1':'0')}catch(_){}});
+function makeCode(){const o={};controls().forEach(e=>{o[e.id]=applied[e.id]});if(photo.canvas)o.bgTol=$('bgTol').value;return 'OLUCE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function codeToast(m,err){const t=$('codeToast');t.textContent=m;t.style.color=err?'var(--warn)':'var(--ok)';setTimeout(()=>t.textContent='',3000)}
+$('btnCopyCode').addEventListener('click',()=>{const c=makeCode();$('codeField').value=c;
+  try{navigator.clipboard.writeText(c).then(()=>codeToast('Код скопирован'),()=>{$('codeField').select();codeToast('Выделите код и скопируйте вручную',1)})}catch(_){$('codeField').select();codeToast('Выделите код и скопируйте вручную',1)}});
+$('btnLoadCode').addEventListener('click',()=>{const raw=$('codeField').value;const mm=raw.match(/OLUCE1:[A-Za-z0-9+\/=]+/);const v=mm?mm[0]:raw.trim();
+  try{if(!v.startsWith('OLUCE1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(7)))));
+    for(const k in o){const e=$(k);if(e&&o[k]!==undefined){e.value=o[k];if(k!=='bgTol')applied[k]=o[k]}}shapeFields();selected=-1;markDirty();update(false);codeToast('Параметры загружены');
+    if(o.libId&&libFind(o.libId)){$('libSel').value=o.libId;renderLibCard()}
+    if(o.photoId&&/^[0-9a-f]{32}$/i.test(o.photoId)){$('bgTolVal').textContent=$('bgTol').value;photoStatus('Загружаю фото плафона…');loadPhotoSrc('/_blob/'+o.photoId,()=>{photoStatus();render3D(true)})}}
+  catch(_){codeToast('Код не распознан. Скопируйте его целиком, он начинается с OLUCE1:',1)}});
+function applyMode(m){MODE=m;const b=document.body;b.classList.toggle('mode-manager',m==='manager');b.classList.toggle('mode-full',m!=='manager');
+  if(m==='manager'){$('btnCopyCode').classList.remove('primary');$('brandLine').textContent='O-LUCE · интерьерный свет';
+    $('codeTitle').textContent='Передать на производство';
+    $('codeHint').textContent='Когда заказчик утвердил вид, нажмите «Скопировать код» и отправьте его на производство вместе с номером проекта.';$('btnMode').textContent='Режим производства'}
+  else{$('brandLine').textContent='O-LUCE · производство';$('codeTitle').textContent='Код параметров от менеджера';$('codeHint').textContent='Вставьте сюда код или всё сообщение менеджера целиком и нажмите «Загрузить код».';$('btnMode').textContent='Режим менеджера'}
+  try{renderLibCard()}catch(_){}}
+applyMode('manager');
+$('btnMode').addEventListener('click',()=>{applyMode(MODE==='manager'?'full':'manager');try{localStorage.setItem('cfgMode',MODE)}catch(_){}render3D(true)});
+// картинки рисунков по высоте
+(function(){const pats=[['random','Рандомная','россыпь'],['spiral','Спиральная','по кругу вниз'],['tier','Ярусная','кольца-ярусы'],['cone','Коническая','центр ниже'],['row','Рядная','над столом'],['funnel','Воронка','края ниже']];
+  const n=11,box=$('patterns');if(!box)return;
+  box.innerHTML=pats.map(([k,t,d])=>{let sv='<svg viewBox="0 0 110 62" aria-hidden="true"><rect x="5" y="3" width="100" height="3" rx="1.5" fill="var(--accent)"/>';
+    for(let i=0;i<n;i++){const u=i/(n-1),x=10+u*90;let v;
+      if(k==='tier')v=[0,0,.34,.34,.67,1,.67,.34,.34,0,0][i];else if(k==='row')v=0.5+0.35*Math.sin(u*Math.PI*3);else if(k==='cone')v=1-Math.abs(u-0.5)*2;else if(k==='funnel')v=Math.abs(u-0.5)*2;else if(k==='spiral')v=u;else if(k==='wave')v=0.5+0.5*Math.sin(u*Math.PI*4);else if(k==='slope')v=1-u;else v=[.3,.8,.5,1,.2,.7,.4,.9,.1,.6,.35][i];
+      const y=12+v*42;sv+=`<line x1="${x}" y1="6" x2="${x}" y2="${y-7}" stroke="var(--muted)" stroke-width="0.8"/><rect x="${x-1.8}" y="${y-7}" width="3.6" height="9" rx="1.5" fill="var(--accent)"/>`}
+    return `<div class="pat">${sv}</svg><b style="font-size:12px">${t}</b><small>${d}</small></div>`}).join('')})();
+// готовые примеры
+const PRESETS=[
+  {name:'Рандомная: круг Ø800, 26 шт',v:{ctype:'random',shape:'circle',canopyD:800,ceilingH:4500,count:26,pShape:'ice',pD:30,pH:400,layout:'even',pattern:'random',hTop:600,hBottom:2600,chaos:15,seed:7}},
+  {name:'Рядная над столом: 1500×200, 20 шт',v:{ctype:'row',shape:'rect',canopyL:1500,canopyW:200,ceilingH:3000,count:20,pShape:'ice',pD:30,pH:400,layout:'rows',pattern:'wave',hTop:600,hBottom:1100,chaos:20,seed:12}},
+  {name:'Ярусная: круг Ø800, 36 шт',v:{ctype:'tier',shape:'circle',canopyD:800,ceilingH:5000,count:36,pShape:'ice',pD:30,pH:400,layout:'rings',pattern:'tier',hTop:600,hBottom:2400,chaos:0,seed:5}},
+  {name:'Спиральная: овал, 40 шт, второй свет',v:{ctype:'spiral',shape:'oval',canopyL:1400,canopyW:900,ceilingH:7000,count:40,pShape:'ice',pD:30,pH:400,layout:'spiral',pattern:'spiral',hTop:800,hBottom:4800,chaos:0,seed:21}},
+  {name:'Коническая, шары: Ø600, 12 шт',v:{ctype:'cone',shape:'circle',canopyD:600,ceilingH:3200,count:12,pShape:'sphere',pD:120,pH:120,layout:'even',pattern:'cone',hTop:400,hBottom:1200,chaos:0,seed:3}},
+  {name:'Над столом 2000×1000, рядная',v:{ctype:'row',shape:'rect',canopyL:1500,canopyW:400,ceilingH:3000,count:24,pShape:'ice',pD:30,pH:400,layout:'rows',pattern:'wave',hTop:550,hBottom:1450,chaos:20,seed:12,interior:'table',tShape:'rect',tL:2000,tW:1000,tH:750,tChairs:0,tClear:800}},
+  {name:'Над круглым столом Ø1400',v:{ctype:'cone',shape:'circle',canopyD:700,ceilingH:3000,count:19,pShape:'ice',pD:30,pH:400,layout:'even',pattern:'cone',hTop:600,hBottom:1450,chaos:10,seed:4,interior:'table',tShape:'round',tL:1400,tW:1400,tH:750,tChairs:0,tClear:800}}];
+if($('presetBtns'))$('presetBtns').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="btn" data-preset="${i}">${p.name}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-preset]');if(!b)return;const p=PRESETS[+b.dataset.preset];
+  for(const k in p.v){const el=$(k);if(el){el.value=p.v[k];applied[k]=String(p.v[k])}}shapeFields();selected=-1;markDirty();update(false);
+  document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'})});
+// сообщение для руководителя
+function modelSummary(){const s=model.s,sh={ice:'Ice gold',sphere:'шар',cylinder:'цилиндр',drop:'капля',cone:'конус',photo:'по фото'}[s.pShape]||s.pShape;
+  const pt={random:'случайный',cone:'конус',funnel:'воронка',spiral:'спираль',wave:'волна',slope:'наклон'}[s.pattern]||s.pattern;
+  return `накладка ${sizeText(s,0)} мм · ${s.N} подвесов (${sh} ${s.pD}×${s.pH}) · низ ${s.hTop}–${s.hBot} мм от потолка · потолок ${s.ceil} мм · рисунок: ${pt} · вариант #${s.seed}`+(s.interior==='table'?`\nСтол: ${s.tShape==='round'?'круглый Ø'+s.tL:(s.tShape==='oval'?'овальный ':'прямоугольный ')+s.tL+'×'+s.tW} мм, высота ${s.tH} мм, стульев ${chairLayout(s).length} · низ люстры над столом ${s.ceil-s.tH-s.hBot} мм`:'')}
+if($('btnCopyMsg'))$('btnCopyMsg').addEventListener('click',()=>{
+  const g=id=>($(id).value||'').trim()||'—';
+  const txt=`Просчёт каскадной люстры O-LUCE\nЗаказчик: ${g('custName')}\nОбъект: ${g('custObject')}\nКонтакт: ${g('custContact')}\nМенеджер: ${g('custManager')}\nПараметры: ${modelSummary()}\nКомментарий: ${g('custNote')}${photo.canvas?`\nФото плафона: ${$('photoId').value?'сохранено в коде, откроется вместе с ним':'отправлю отдельным файлом'}`:''}\nКод: ${makeCode()}`;
+  const ta=$('msgField');ta.value=txt;ta.hidden=false;$('codeField').value=makeCode();
+  try{navigator.clipboard.writeText(txt).then(()=>codeToast('Сообщение скопировано — вставьте в мессенджер'),()=>{ta.select();codeToast('Выделите текст и скопируйте вручную',1)})}catch(_){ta.select();codeToast('Выделите текст и скопируйте вручную',1)}});
+try{if(localStorage.getItem('guideClosed')==='1'&&$('guideBox'))$('guideBox').open=false}catch(_){}
+if($('guideBox'))$('guideBox').addEventListener('toggle',()=>{try{localStorage.setItem('guideClosed',$('guideBox').open?'0':'1')}catch(_){}});
+/* ---------- интерьер: обеденный стол и стулья ---------- */
+function chairLayout(s){
+  // стул 500 мм + зазор 50 мм = шаг 550 мм; стулья стоят плотно, по центру стороны
+  const out=[],L=s.tL,W=s.tW,off=170,CH=500,GAP=50,PITCH=CH+GAP;
+  const fit=len=>Math.max(0,Math.floor((len-100+GAP)/PITCH));
+  if(s.tShape==='rect'){
+    let perSide=Math.max(1,fit(L)),perEnd=W>=CH+100?Math.max(1,fit(W)):0,N=s.tChairs;
+    let a,b,e1,e2;
+    if(!N){a=b=perSide;e1=e2=perEnd}
+    else{e1=e2=(perEnd&&N>=6)?1:0;if(N<3)e1=e2=0;const side=Math.max(0,N-e1-e2);a=Math.ceil(side/2);b=Math.floor(side/2)}
+    const row=(n,len,place)=>{if(!n)return;const st=Math.min(PITCH,len/n);for(let i=0;i<n;i++)place((i-(n-1)/2)*st)};
+    row(a,L,x=>out.push({x,y:W/2+off,nx:0,ny:-1}));row(b,L,x=>out.push({x,y:-W/2-off,nx:0,ny:1}));
+    row(e1,W,y=>out.push({x:L/2+off,y,nx:-1,ny:0}));row(e2,W,y=>out.push({x:-L/2-off,y,nx:1,ny:0}));
+  }else{
+    const a=L/2,b=W/2,per=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));
+    const N=s.tChairs||Math.max(2,Math.floor(per/PITCH));
+    for(let i=0;i<N;i++){const t=(i+0.5)/N*2*Math.PI,ex=a*Math.cos(t),ey=b*Math.sin(t);let nx=Math.cos(t)/a,ny=Math.sin(t)/b;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+      out.push({x:ex+nx*off,y:ey+ny*off,nx:-nx,ny:-ny})}
+  }
+  return out;
+}
+function drawInterior(ctx,P,px,py,pz){
+  const s=model.s;if(s.interior!=='table')return;
+  const F=-s.ceil/1000,faces=[];
+  const lt=[0.35,0.85,0.4],ll=Math.hypot(...lt);
+  const prism=(poly,h0,h1,rgb,opt)=>{opt=opt||{};
+    const pts=poly.map(p=>({x:p.x/1000,z:-p.y/1000})),y0=F+h0/1000,y1=F+h1/1000;
+    const cx=pts.reduce((a,p)=>a+p.x,0)/pts.length,cz=pts.reduce((a,p)=>a+p.z,0)/pts.length;
+    if(opt.top!==false)faces.push({v:pts.map(p=>[p.x,y1,p.z]),n:[0,1,0],c:[cx,y1,cz],rgb,ns:opt.ns});
+    if(opt.bot!==false)faces.push({v:pts.map(p=>[p.x,y0,p.z]),n:[0,-1,0],c:[cx,y0,cz],rgb,ns:opt.ns});
+    for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;
+      let nx=b.z-a.z,nz=-(b.x-a.x);if(nx*(mx-cx)+nz*(mz-cz)<0){nx=-nx;nz=-nz}const nl=Math.hypot(nx,nz)||1;
+      faces.push({v:[[a.x,y0,a.z],[b.x,y0,b.z],[b.x,y1,b.z],[a.x,y1,a.z]],n:[nx/nl,0,nz/nl],c:[mx,(y0+y1)/2,mz],rgb,ns:opt.ns})}};
+  const rect=(cx,cy,ux,uy,hu,hv)=>{const vx=-uy,vy=ux;return[{x:cx+ux*hu+vx*hv,y:cy+uy*hu+vy*hv},{x:cx-ux*hu+vx*hv,y:cy-uy*hu+vy*hv},{x:cx-ux*hu-vx*hv,y:cy-uy*hu-vy*hv},{x:cx+ux*hu-vx*hv,y:cy+uy*hu-vy*hv}]};
+  const ell=(cx,cy,a,b,n)=>{const o=[];for(let i=0;i<n;i++){const t=i/n*2*Math.PI;o.push({x:cx+a*Math.cos(t),y:cy+b*Math.sin(t)})}return o};
+  const WOOD=[122,86,54],WOODTOP=[150,108,70],LEG=[70,52,36],SEAT=[96,99,106],FRAME=[52,54,58];
+  const tTop=s.tH,tk=40;
+  if(s.tShape==='rect')prism(rect(0,0,1,0,s.tL/2,s.tW/2),tTop-tk,tTop,WOODTOP);
+  else prism(ell(0,0,s.tL/2,s.tW/2,48),tTop-tk,tTop,WOODTOP);
+  // центральная опора: каменное основание, латунная колонна-«песочные часы», подстолье
+  const STONE=[64,62,60],STONE2=[84,81,78],BRASS=[186,146,84];
+  const two=s.tShape!=='round'&&s.tL>=2400;
+  const span=two?s.tL/2:s.tL,deep=s.tW;
+  const round=s.tShape==='round';
+  const cA=round?110:Math.min(span*0.14,220),cB=round?110:Math.min(deep*0.11,110);
+  const bA=round?s.tL*0.3:Math.min(span*0.34,560),bB=round?s.tL*0.3:Math.min(deep*0.36,380);
+  const pA=round?s.tL*0.26:span*0.3,pB=round?s.tL*0.26:deep*0.3;
+  const colTop=tTop-tk-30,segs=10;
+  const mark=faces.length;
+  (two?[-s.tL/4,s.tL/4]:[0]).forEach(x0=>{
+    prism(ell(x0,0,bA,bB,40),0,35,STONE);
+    prism(ell(x0,0,bA*0.82,bB*0.82,40),35,60,STONE2);
+    for(let i=0;i<segs;i++){const t=(i+0.5)/segs,k=0.5+0.5*Math.pow(Math.abs(2*t-1),1.4);
+      const h0=60+(colTop-60)*i/segs,h1=60+(colTop-60)*(i+1)/segs;prism(ell(x0,0,cA*k,cB*k,24),h0,h1,BRASS,{top:false,bot:false,ns:true})}
+    prism(ell(x0,0,pA,pB,40),colTop,tTop-tk,WOOD,{top:false});
+  });
+  for(let i=mark;i<faces.length;i++)faces[i].under=true;
+  chairLayout(s).forEach(ch=>{
+    const fx=ch.nx,fy=ch.ny,sx=-fy,sy=fx;
+    prism(rect(ch.x,ch.y,sx,sy,250,220),430,470,SEAT);
+    const bx=ch.x-fx*200,by=ch.y-fy*200;prism(rect(bx,by,sx,sy,250,20),470,900,FRAME);
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([u,v])=>prism(rect(ch.x+sx*222*u+fx*190*v,ch.y+sy*222*u+fy*190*v,sx,sy,17,17),0,430,FRAME));
+  });
+  // опора всегда под столешницей: при взгляде сверху рисуем её раньше столешницы
+  const yTop=F+tTop/1000,dTop=Math.hypot(px,py-yTop,pz),above=py>yTop;
+  const vis=faces.filter(f=>f.n[0]*(px-f.c[0])+f.n[1]*(py-f.c[1])+f.n[2]*(pz-f.c[2])>0)
+    .map(f=>{let d=Math.hypot(px-f.c[0],py-f.c[1],pz-f.c[2]);if(f.under&&above)d=Math.max(d,dTop+0.01);return{f,d}}).sort((a,b)=>b.d-a.d);
+  ctx.save();ctx.lineJoin='round';
+  vis.forEach(({f})=>{const q=f.v.map(v=>P(v[0],v[1],v[2]));if(q.some(p=>!p))return;
+    const k=0.5+0.5*Math.max(0,(f.n[0]*lt[0]+f.n[1]*lt[1]+f.n[2]*lt[2])/ll);
+    ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+    ctx.fillStyle=`rgb(${f.rgb.map(c=>Math.round(c*k)).join(',')})`;ctx.fill();
+    if(f.ns){ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=0.8}else{ctx.strokeStyle='rgba(0,0,0,0.28)';ctx.lineWidth=0.7}ctx.stroke()});
+  ctx.restore();
+}
+$('btnFitTable').addEventListener('click',()=>{
+  const ceil=parseFloat($('ceilingH').value)||3000,tH=parseFloat($('tH').value)||750,clr=parseFloat($('tClear').value)||800;
+  const span=Math.max(200,num('hBottom',2600)-num('hTop',600)),minTop=num('canopyH',60)+num('pH',400)+60;
+  const bot=Math.round((ceil-tH-clr)/10)*10,top=Math.max(minTop,Math.round((bot-span)/10)*10);
+  const set=(k,v)=>{$(k).value=v;applied[k]=String(v)};
+  set('interior','table');set('hBottom',bot);set('hTop',Math.min(top,bot));
+  ['ceilingH','tH','tClear','tL','tW','tShape','tChairs'].forEach(k=>applied[k]=$(k).value);
+  markDirty();update(false);
+});
+
+/* ---------- фото плафона: 2D → 3D ---------- */
+const photo={img:null,canvas:null,aspect:0};
+let lfPicked=false;
+let assetsApi=null;
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('assets').then(a=>{assetsApi=a||null;photoStatus()},()=>{})}catch(_){}
+function photoStatus(msg,err){const el=$('photoStatus');if(!el)return;el.style.color=err?'var(--warn)':'';
+  if(msg){el.textContent=msg;return}
+  if(!photo.canvas){el.textContent='';return}
+  el.textContent=$('photoId').value?'Фото сохранено вместе с кодом — производство увидит его, загрузив код.':'Фото работает на этом устройстве. Отправьте файл руководителю вместе с сообщением.'}
+function loadPhotoSrc(src,done){const im=new Image();
+  im.onload=()=>{photo.img=im;processPhoto();if(done)done()};
+  im.onerror=()=>photoStatus(src.startsWith('/_blob/')?'Фото из кода не открылось: нет доступа или оно удалено.':'Не удалось открыть картинку. Сохраните её как JPG или PNG и прикрепите снова.',1);
+  im.src=src}
+function processPhoto(){
+  const im=photo.img;if(!im)return;
+  const W0=im.naturalWidth||im.width,H0=im.naturalHeight||im.height;if(!W0||!H0)return;
+  const k=Math.min(1,600/Math.max(W0,H0)),w=Math.max(1,Math.round(W0*k)),h=Math.max(1,Math.round(H0*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0,w,h);
+  let out=c;
+  try{
+    const tol=parseFloat($('bgTol').value)||0,id=g.getImageData(0,0,w,h),d=id.data;
+    if(tol>0){
+      let r=0,gg=0,b=0,n=0;const add=p=>{const i=p*4;if(d[i+3]<16)return;r+=d[i];gg+=d[i+1];b+=d[i+2];n++};
+      for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}
+      if(n){r/=n;gg/=n;b/=n}
+      const thr=tol*2.6,seen=new Uint8Array(w*h),st=[];
+      const push=p=>{if(!seen[p]){seen[p]=1;st.push(p)}};
+      for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+      while(st.length){const p=st.pop(),i=p*4;
+        if(d[i+3]>=16){const dd=Math.hypot(d[i]-r,d[i+1]-gg,d[i+2]-b);if(dd>thr)continue;
+          d[i+3]=dd>thr*0.7?Math.round(d[i+3]*(dd-thr*0.7)/(thr*0.3)):0}
+        const x=p%w,y=(p-x)/w;if(x>0)push(p-1);if(x<w-1)push(p+1);if(y>0)push(p-w);if(y<h-1)push(p+w)}
+      g.putImageData(id,0,0);
+    }
+    let x0=w,x1=-1,y0=h,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1>x0&&y1>y0&&(x1-x0+1)*(y1-y0+1)<w*h){const cc=document.createElement('canvas');cc.width=x1-x0+1;cc.height=y1-y0+1;
+      cc.getContext('2d').drawImage(c,x0,y0,cc.width,cc.height,0,0,cc.width,cc.height);out=cc}
+  }catch(_){}
+  photo.canvas=out;photo.aspect=out.height/out.width;photo.prof=photoProfile(out);
+  try{$('photoImg').src=out.toDataURL('image/png')}catch(_){$('photoImg').src=im.src}
+  $('photoImg').hidden=false;$('photoTools').hidden=false;
+  if(!$('libForm').hidden&&lfPicked){$('lfImg').src=$('photoImg').src;$('lfImg').hidden=false;$('lfPhotoHint').textContent='Фото готово, фон убран. Если фон остался — подвиньте ползунок «Фон» ниже, у фото плафона.'}
+  $('photoAspect').textContent=`· пропорции ${photo.aspect>=1?'1 : '+photo.aspect.toFixed(2):(1/photo.aspect).toFixed(2)+' : 1'}`;
+  render3D(true);
+}
+async function uploadPhoto(f){
+  if(!assetsApi){photoStatus();return}
+  photoStatus('Сохраняю фото…');
+  const ok=['image/png','image/jpeg','image/gif','image/webp'];
+  const asPng=()=>new Promise(res=>photo.canvas.toBlob(res,'image/png'));
+  try{let blob=f,opt={};if(!ok.includes(f.type)){blob=await asPng();opt={type:'image/png'}}
+    let r;try{r=await assetsApi.upload(blob,opt)}catch(e){if(e&&e.code==='too_large'){r=await assetsApi.upload(await asPng(),{type:'image/png'})}else throw e}
+    $('photoId').value=r.id;applied.photoId=r.id;markDirty();photoStatus()}
+  catch(e){photoStatus('Фото не сохранилось на сервере — отправьте файл руководителю отдельно. В 3D оно работает.',1)}
+}
+function handleFile(f){
+  if(!f)return;
+  if(f.type&&!f.type.startsWith('image/')){photoStatus('Это не картинка. Нужен JPG, PNG или WEBP.',1);$('photoTools').hidden=false;return}
+  $('photoTools').hidden=false;photoStatus('Обрабатываю фото…');
+  const url=URL.createObjectURL(f);
+  loadPhotoSrc(url,()=>{
+    $('photoId').value='';applied.photoId='';
+    if(val('pShape')!=='photo'){$('pShape').value='photo';applied.pShape='photo'}
+    markDirty();update(true);photoStatus();uploadPhoto(f);
+  });
+}
+const dz=$('drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>handleFile(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]));
+document.addEventListener('paste',e=>{const items=[...((e.clipboardData&&e.clipboardData.items)||[])];const it=items.find(i=>i.kind==='file'&&i.type.startsWith('image/'));
+  if(it){e.preventDefault();if(!$('libForm').hidden){lfPicked=true;$('lfShape').value='photo'}handleFile(it.getAsFile())}});
+$('lfFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  lfPicked=true;$('lfShape').value='photo';$('lfPhotoHint').textContent='Обрабатываю фото…';handleFile(f);e.target.value=''});
+let bgRaf=0;
+$('bgTol').addEventListener('input',()=>{$('bgTolVal').textContent=$('bgTol').value;if(bgRaf)return;bgRaf=requestAnimationFrame(()=>{bgRaf=0;processPhoto()})});
+$('btnPhotoAspect').addEventListener('click',()=>{if(!photo.aspect)return;const pD=num('pD',30);const v=Math.max(20,Math.round(pD*photo.aspect/5)*5);
+  $('pH').value=v;applied.pH=String(v);markDirty();update(true)});
+$('btnPhotoClear').addEventListener('click',()=>{photo.img=photo.canvas=null;photo.aspect=0;$('photoImg').hidden=true;$('photoImg').removeAttribute('src');$('photoTools').hidden=true;
+  $('photoId').value='';applied.photoId='';if(val('pShape')==='photo'){$('pShape').value='cylinder';applied.pShape='cylinder'}photoStatus();markDirty();update(true)});
+
+/* ---------- объёмный подвес из фото (тело вращения по силуэту) ---------- */
+function photoProfile(cv){
+  const M=72,w=cv.width,h=cv.height,prof=[];
+  try{const d=cv.getContext('2d').getImageData(0,0,w,h).data;let maxHw=1;
+    for(let k=0;k<M;k++){const y0=Math.floor(k*h/M),y1=Math.max(y0+1,Math.floor((k+1)*h/M));let L=w,Rr=-1,r=0,g=0,b=0,n=0;
+      for(let y=y0;y<y1;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){if(x<L)L=x;if(x>Rr)Rr=x}
+      if(Rr>=L){const c0=L+(Rr-L)*0.3,c1=L+(Rr-L)*0.7;for(let y=y0;y<y1;y++)for(let x=Math.floor(c0);x<=c1;x++){const i=(y*w+x)*4;if(d[i+3]>40){r+=d[i];g+=d[i+1];b+=d[i+2];n++}}}
+      const hw=Rr>=L?(Rr-L+1)/2:0;maxHw=Math.max(maxHw,hw);prof.push({hw,c:n?[r/n,g/n,b/n]:[200,170,110]})}
+    prof.forEach(q=>{q.r=q.hw/maxHw;delete q.hw});
+  }catch(_){for(let k=0;k<M;k++)prof.push({r:1,c:[205,175,115]})}
+  return prof;
+}
+function drawPhotoPendant(ctx,P,q0,ct,cb,rt,rb,ratio,ang,nx,ny,R,py,sel){
+  const prof=photo.prof||[],M=prof.length;if(!M)return;
+  const len=Math.max(2,Math.hypot(cb.x-ct.x,cb.y-ct.y)),n=Math.max(10,Math.min(M,Math.round(len/2.2)));
+  const below=py<(q0.t+q0.b)/2,order=[];for(let i=0;i<n;i++)order.push(i);if(!below)order.reverse();
+  const gap=len/n;ctx.shadowBlur=0;
+  const col=(c,k)=>`rgb(${Math.min(255,c[0]*k)|0},${Math.min(255,c[1]*k)|0},${Math.min(255,c[2]*k)|0})`;
+  for(const i of order){const t=(i+0.5)/n,pr=prof[Math.min(M-1,Math.floor(t*M))];if(pr.r<0.02)continue;
+    const q=P(q0.x,q0.t+(q0.b-q0.t)*t,q0.z);if(!q)continue;const rr=Math.max(0.6,pr.r*R*q.k);
+    const g=ctx.createLinearGradient(q.x+nx*rr,q.y+ny*rr,q.x-nx*rr,q.y-ny*rr);const c=sel?[255,180,110]:pr.c;
+    g.addColorStop(0,col(c,0.45));g.addColorStop(0.3,col(c,1.05));g.addColorStop(0.42,col(c,1.35));g.addColorStop(0.7,col(c,0.9));g.addColorStop(1,col(c,0.4));
+    ctx.beginPath();ctx.ellipse(q.x,q.y,rr,Math.max(rr*ratio,gap*0.62),ang,0,Math.PI*2);ctx.fillStyle=g;ctx.fill()}
+  // детали фото поверх объёма: видны сбоку, исчезают при взгляде снизу/сверху
+  const a=Math.max(0,1-ratio*2.2)*0.85;
+  if(a>0.02){ctx.save();ctx.globalAlpha=a;ctx.translate(ct.x,ct.y);ctx.rotate(Math.atan2(cb.y-ct.y,cb.x-ct.x)-Math.PI/2);
+    const wpx=Math.max(3,2*Math.max(rt,rb));ctx.shadowColor='rgba(255,205,130,0.7)';ctx.shadowBlur=6;ctx.drawImage(photo.canvas,-wpx/2,0,wpx,len);ctx.restore()}
+}
+
+/* ---------- фигура человека для масштаба ---------- */
+function personPos(s){
+  if(!s||s.person==='none'||!s.person)return null;
+  const H=s.person==='woman'?1650:1750;
+  if(s.interior==='table')return{x:s.tL/2+650,y:-(s.tW/2+650),H};
+  return{x:s.hx+800,y:0,H};
+}
+function drawPerson(ctx,P,B){
+  const s=model.s,pp=personPos(s);if(!pp)return;
+  const F=-s.ceil/1000,x=pp.x/1000,z=-pp.y/1000,H=pp.H/1000;
+  const base=P(x,F,z),top=P(x,F+H,z);if(!base||!top)return;
+  ctx.save();
+  if(Math.abs(B.fy)>0.85){ // вид сверху: плечи и голова
+    const k=base.k;ctx.fillStyle='rgba(150,155,165,0.9)';ctx.beginPath();ctx.ellipse(base.x,base.y,0.23*k,0.13*k,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(185,190,198,0.95)';ctx.beginPath();ctx.arc(base.x,base.y,0.09*k,0,Math.PI*2);ctx.fill();ctx.restore();return}
+  const dx=top.x-base.x,dy=top.y-base.y,Lh=Math.hypot(dx,dy)||1,ex=-dy/Lh,ey=dx/Lh;
+  const wk=s.person==='woman'?0.94:1,hip=s.person==='woman'?1.08:1;
+  const half=[[0.035,0.862],[0.11,0.838],[0.145*wk,0.815],[0.158*wk,0.70],[0.155*wk,0.55],[0.142,0.47],[0.125,0.475],[0.122,0.60],[0.112*hip,0.53],[0.108*hip,0.45],[0.09,0.04],[0.088,0],[0.02,0],[0.012,0.42],[0,0.44]];
+  const pt=(u,v)=>({x:base.x+dx*v+ex*u*Lh,y:base.y+dy*v+ey*u*Lh});
+  ctx.beginPath();half.forEach(([u,v],i)=>{const q=pt(u,v);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});
+  for(let i=half.length-1;i>=0;i--){const q=pt(-half[i][0],half[i][1]);ctx.lineTo(q.x,q.y)}ctx.closePath();
+  ctx.fillStyle='rgba(140,145,155,0.92)';ctx.fill();ctx.strokeStyle='rgba(225,228,234,0.55)';ctx.lineWidth=1;ctx.stroke();
+  const hc=pt(0,0.932);ctx.beginPath();ctx.arc(hc.x,hc.y,0.066*Lh,0,Math.PI*2);ctx.fill();ctx.stroke();
+  const lab=pt(0,1.07);ctx.font=`600 ${Math.max(11,Math.min(22,Lh*0.07))|0}px Onest, system-ui, sans-serif`;ctx.fillStyle='rgba(225,228,234,0.85)';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText((pp.H/10)+' см',lab.x,lab.y);ctx.restore();
+}
+
+/* ---------- лист: фасад, сбоку, план, изометрия ---------- */
+function sceneBox(s){
+  const pp=personPos(s),t=s.interior==='table',room=t||!!pp;
+  let X=s.hx,Y=s.hy;
+  if(t){const chairs=chairLayout(s);chairs.forEach(c=>{X=Math.max(X,Math.abs(c.x)+300);Y=Math.max(Y,Math.abs(c.y)+300)});X=Math.max(X,s.tL/2);Y=Math.max(Y,s.tW/2)}
+  if(pp){X=Math.max(X,Math.abs(pp.x)+300);Y=Math.max(Y,Math.abs(pp.y)+300)}
+  return{X:X/1000,Y:Y/1000,top:0.05,bot:-(room?s.ceil:s.hBot+150)/1000};
+}
+function fitView(B,box,w,h,pad){
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const x of[-box.X,box.X])for(const y of[box.top,box.bot])for(const z of[-box.Y,box.Y]){const u=x*B.rx+y*B.ry+z*B.rz,v=x*B.ux+y*B.uy+z*B.uz;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
+  const sc=Math.min(w*pad/(x1-x0||1),h*pad/(y1-y0||1));
+  return{ortho:sc,cx:w/2-sc*(x0+x1)/2,cy:h/2+sc*(y0+y1)/2};
+}
+function renderSheet(){
+  const W=2400,H=1700,cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');const s=model.s;
+  ctx.fillStyle='#121315';ctx.fillRect(0,0,W,H);
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  ctx.fillStyle='#CFA868';ctx.font='600 24px Onest, system-ui, sans-serif';ctx.fillText('O-LUCE · ИНТЕРЬЕРНЫЙ СВЕТ',40,58);
+  ctx.fillStyle='#ECEBE7';ctx.font='600 42px Onest, system-ui, sans-serif';ctx.fillText('Каскадная люстра — проекции и изометрия',40,112);
+  const g=id=>{const e=$(id);return e?(e.value||'').trim():''};
+  const right=[g('custName'),g('custObject'),new Date().toLocaleDateString('ru-RU')].filter(Boolean).join(' · ');
+  ctx.textAlign='right';ctx.fillStyle='#9A9CA1';ctx.font='400 24px Onest, system-ui, sans-serif';ctx.fillText(right,W-40,112);ctx.textAlign='left';
+  const box=sceneBox(s),pw=(W-120)/2,ph=(H-150-150-40)/2;
+  const views=[
+    {t:'ФАСАД',c:{theta:0,phi:Math.PI/2},dims:true},
+    {t:'ВИД СБОКУ',c:{theta:Math.PI/2,phi:Math.PI/2}},
+    {t:'ПЛАН · ВИД СВЕРХУ',c:{theta:0,phi:0.0006},plan:true},
+    {t:'ИЗОМЕТРИЯ',c:{theta:Math.PI/4,phi:0.9553}}];
+  views.forEach((v,i)=>{const x0=40+(i%2)*(pw+40),y0=150+Math.floor(i/2)*(ph+40);
+    const B=camBasis({theta:v.c.theta,phi:v.c.phi,radius:100,tx:0,ty:0,tz:0});
+    const fit=fitView(B,box,pw,ph,v.dims?0.74:0.84);
+    ctx.save();ctx.beginPath();ctx.rect(x0,y0,pw,ph);ctx.clip();ctx.translate(x0,y0);
+    drawScene(ctx,pw,ph,B,Object.assign({bg:'#1B1C1F'},fit));
+    const P=(x,y,z)=>({x:fit.cx+fit.ortho*(x*B.rx+y*B.ry+z*B.rz),y:fit.cy-fit.ortho*(x*B.ux+y*B.uy+z*B.uz)});
+    if(v.dims)drawDims(ctx,P,s,box);
+    if(v.plan&&s.interior==='table'){ctx.fillStyle='#CFA868';ctx.font='500 22px Onest, system-ui, sans-serif';ctx.textAlign='center';
+      const q=P(0,0,s.tW*0.36/1000);ctx.fillText(s.tShape==='round'?`стол Ø${s.tL}`:`стол ${s.tL}×${s.tW}`,q.x,q.y);}
+    ctx.restore();
+    ctx.strokeStyle='#34363B';ctx.lineWidth=2;ctx.strokeRect(x0,y0,pw,ph);
+    ctx.fillStyle='#CFA868';ctx.font='600 22px Onest, system-ui, sans-serif';ctx.textAlign='left';ctx.fillText(v.t,x0+20,y0+38);
+  });
+  const lines=modelSummary().split('\n');ctx.fillStyle='#C9C7C1';ctx.font='400 22px Onest, system-ui, sans-serif';
+  lines.forEach((l,i)=>ctx.fillText(l,40,H-104+i*32));
+  ctx.fillStyle='#7C7E84';ctx.font='400 19px Onest, system-ui, sans-serif';ctx.fillText('Размеры в мм. Визуализация схематичная: точный вид — по согласованному проекту.',40,H-30);
+  return cv;
+}
+function drawDims(ctx,P,s,box){
+  const xr=box.X+0.25,Y=0,col='#CFA868';ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.5;ctx.font='500 20px Onest, system-ui, sans-serif';
+  const vdim=(y1,y2,label)=>{const a=P(xr,y1,Y),b=P(xr,y2,Y);if(Math.abs(b.y-a.y)<14)return;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(a.x-8,a.y);ctx.lineTo(a.x+8,a.y);ctx.moveTo(b.x-8,b.y);ctx.lineTo(b.x+8,b.y);ctx.stroke();
+    ctx.save();ctx.translate(a.x+14,(a.y+b.y)/2);ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(label,0,0);ctx.restore()};
+  const top=0,low=-s.hBot/1000,floor=-s.ceil/1000;
+  vdim(top,low,`${s.hBot} до низа`);
+  if(s.interior==='table'){const tt=-(s.ceil-s.tH)/1000;vdim(low,tt,`${s.ceil-s.tH-s.hBot} до стола`);vdim(tt,floor,`${s.tH} стол`)}
+  else if(box.bot<=floor+0.01)vdim(low,floor,`${s.ceil-s.hBot} до пола`);
+  const l=P(-s.hx/1000,0.03,Y),r=P(s.hx/1000,0.03,Y);ctx.beginPath();ctx.moveTo(l.x,l.y-14);ctx.lineTo(r.x,r.y-14);ctx.moveTo(l.x,l.y-22);ctx.lineTo(l.x,l.y-6);ctx.moveTo(r.x,r.y-22);ctx.lineTo(r.x,r.y-6);ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(sizeText(s,0)+' мм',(l.x+r.x)/2,l.y-24);
+  const c0=P(-box.X-0.1,0,Y),c1=P(box.X+0.1,0,Y);ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle='rgba(207,168,104,0.45)';ctx.beginPath();ctx.moveTo(c0.x,c0.y);ctx.lineTo(c1.x,c1.y);ctx.stroke();ctx.restore();
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(`потолок · высота ${s.ceil}`,c0.x,c0.y-10);
+}
+let sheetTimer=0,sheetUrl='';
+function scheduleSheet(){clearTimeout(sheetTimer);sheetTimer=setTimeout(()=>{try{const cv=renderSheet();cv.toBlob(b=>{if(!b)return;if(sheetUrl)URL.revokeObjectURL(sheetUrl);sheetUrl=URL.createObjectURL(b);$('sheetImg').src=sheetUrl},'image/png')}catch(e){console.warn(e)}},350)}
+
+/* ---------- скачивание файлов ---------- */
+let dlApi;
+function shareToast(m,err){const t=$('shareToast');t.textContent=m;t.style.color=err?'var(--warn)':'var(--ok)';clearTimeout(shareToast.t);shareToast.t=setTimeout(()=>t.textContent='',4000)}
+async function saveFile(filename,blob){
+  if(dlApi===undefined){try{dlApi=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(_){dlApi=null}}
+  if(dlApi){try{await dlApi.save({filename,data:blob});shareToast('Файл сохранён');return}catch(e){if(e&&e.code==='declined'){shareToast('Сохранение отменено',1);return}if(e&&e.code==='rate_limited'){shareToast('Подождите секунду и нажмите ещё раз',1);return}}}
+  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);shareToast('Файл скачивается')}
+  catch(_){shareToast('Не удалось скачать файл в этом окне. Откройте конфигуратор в браузере.',1)}
+}
+function fileBase(){const g=id=>{const e=$(id);return e?(e.value||'').trim():''};const n=(g('custObject')||g('custName')||'люстра').replace(/[\\/:*?"<>|]+/g,' ').slice(0,60).trim();return 'O-LUCE '+n}
+$('btnSheet').addEventListener('click',()=>{const cv=renderSheet();cv.toBlob(b=>{if(b)saveFile(fileBase()+' — проекции.png',b)},'image/png')});
+
+/* ---------- 3D-файл для заказчика: самостоятельная HTML-страница ---------- */
+function buildViewerHTML(){
+  const data={model:{s:model.s,pts:model.pts.map(p=>({x:p.x,y:p.y,h:p.h}))},prof:photo.canvas?photo.prof:null,img:null,summary:modelSummary()};
+  if(photo.canvas){try{data.img=photo.canvas.toDataURL('image/png')}catch(_){data.prof=null}}
+  const json=JSON.stringify(data).replace(/</g,'\\u003c');
+  const src=[camBasis,drawScene,drawInterior,chairLayout,drawPerson,personPos,drawPhotoPendant,sceneBox].map(f=>f.toString()).join('\n');
+  const css='html,body{margin:0;height:100%;background:#16171A;color:#ECEBE7;font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}#v{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.bar{position:fixed;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}.bar b{color:#CFA868;letter-spacing:.12em;font-size:12px;margin-right:6px}button{font:inherit;font-size:13px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,22,.75);color:#E8E6E1}button[aria-pressed=true]{border-color:#CFA868;color:#F3D9AC}.info{position:fixed;left:12px;right:12px;bottom:12px;font-size:12px;color:#B9B7B1;background:rgba(20,20,22,.7);border-radius:8px;padding:8px 10px;white-space:pre-line}';
+  const js=`const D=${json};let model=D.model;const selected=-1;const photo={canvas:null,prof:D.prof};const cssVar=()=>'#1B1C1F';
+${src}
+const host=document.getElementById('v'),cv=document.createElement('canvas'),ctx=cv.getContext('2d');host.appendChild(cv);
+const cam={theta:0.8,phi:1.38,radius:6,tx:0,ty:-1.5,tz:0};let dirty=true,view='persp';
+if(D.img){const im=new Image();im.onload=()=>{photo.canvas=im;dirty=true};im.src=D.img}
+function fit(v){view=v;const s=model.s,box=sceneBox(s),w=host.clientWidth||400,h=host.clientHeight||600,vt=Math.tan(20*Math.PI/180);
+  const E=box.top-box.bot+0.1,Wd=2*Math.max(box.X,box.Y)+0.1,d=Math.max((E/2)/vt,(Wd/2)/(vt*(w/h)*0.9))*1.1+Wd/2;
+  cam.tx=0;cam.tz=0;cam.ty=(box.top+box.bot)/2;cam.radius=d;
+  if(v==='front'){cam.theta=0;cam.phi=Math.PI/2}else if(v==='side'){cam.theta=Math.PI/2;cam.phi=Math.PI/2}else if(v==='top'){cam.theta=0;cam.phi=0.09}else{cam.theta=0.8;cam.phi=1.3}
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));dirty=true}
+function draw(){const w=host.clientWidth,h=host.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);cam.phi=Math.max(0.08,Math.min(Math.PI-0.08,cam.phi));cam.radius=Math.max(0.5,Math.min(40,cam.radius));drawScene(ctx,w,h,camBasis(cam),{yoff:20})}
+(function loop(){requestAnimationFrame(loop);if(dirty){dirty=false;draw()}})();
+new ResizeObserver(()=>{dirty=true}).observe(host);
+const ptr=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}if(ptr.size===2){const [a,b]=[...ptr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId);if(ptr.size===1){cam.theta-=(e.clientX-p.x)*0.009;cam.phi+=(e.clientY-p.y)*0.009}
+  ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0&&d>0)cam.radius*=pinch/d;pinch=d}dirty=true});
+const end=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=0};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.radius*=Math.exp(e.deltaY*0.001);dirty=true},{passive:false});
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>fit(b.dataset.v)));
+document.getElementById('info').textContent=D.summary+'\\nВращайте пальцем или мышью, масштаб — щипок или колесо.';
+fit('persp');`;
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O-LUCE — люстра в 3D</title><style>${css}</style></head><body><div id="v"></div><div class="bar"><b>O-LUCE</b><button data-v="persp" aria-pressed="true">3D</button><button data-v="front">Фасад</button><button data-v="side">Сбоку</button><button data-v="top">Сверху</button></div><div class="info" id="info"></div><script>${js.replace(/<\/script/gi,'<\\/script')}<\/script></body></html>`;
+}
+/* ---------- видео 360° для мессенджеров ---------- */
+function videoMime(){if(typeof MediaRecorder==='undefined')return null;
+  const list=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  return list.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(_){return false}})||null}
+let recording=false;
+async function recordVideo(){
+  if(recording||!model)return;const mime=videoMime();
+  if(!mime){shareToast('Этот браузер не умеет записывать видео. Откройте конфигуратор в Chrome.',1);return}
+  recording=true;const btn=$('btnVideo'),label=btn.textContent;btn.disabled=true;
+  const W=1080,H=1350,SEC=10,cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+  const s=model.s,box=sceneBox(s),vt=Math.tan(20*Math.PI/180),top=150,bottom=170,ah=(H-top-bottom)/H;
+  const E=box.top-box.bot+0.1,Wd=2*Math.max(box.X,box.Y)+0.1,d=Math.max((E/2)/(vt*ah),(Wd/2)/(vt*(W/H)*0.92))*1.08+Wd/2;
+  const room=s.interior==='table'||s.person!=='none',lines=modelSummary().split('\n');
+  const frame=t=>{const c={theta:0.8+t*2*Math.PI,phi:room?1.36:1.75,radius:d,tx:0,ty:(box.top+box.bot)/2,tz:0};
+    const B=camBasis(c);ctx.save();ctx.setTransform(1,0,0,1,0,0);
+    // сдвиг сцены вниз, чтобы освободить место под шапку
+    ctx.fillStyle='#16171A';ctx.fillRect(0,0,W,H);ctx.translate(0,(top-bottom)/2);
+    drawScene(ctx,W,H,B,{yoff:0,bg:'#16171A'});ctx.restore();
+    ctx.fillStyle='rgba(22,23,26,0.92)';ctx.fillRect(0,0,W,top-20);ctx.fillRect(0,H-bottom+20,W,bottom);
+    ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    ctx.fillStyle='#CFA868';ctx.font='600 26px Onest, system-ui, sans-serif';ctx.fillText('O-LUCE · ИНТЕРЬЕРНЫЙ СВЕТ',48,62);
+    ctx.fillStyle='#ECEBE7';ctx.font='600 40px Onest, system-ui, sans-serif';ctx.fillText('Каскадная люстра',48,112);
+    const g=id=>{const e=$(id);return e?(e.value||'').trim():''},obj=g('custObject')||g('custName');
+    if(obj){ctx.textAlign='right';ctx.fillStyle='#9A9CA1';ctx.font='400 26px Onest, system-ui, sans-serif';ctx.fillText(obj.slice(0,40),W-48,112);ctx.textAlign='left'}
+    ctx.fillStyle='#C9C7C1';ctx.font='400 24px Onest, system-ui, sans-serif';
+    lines.slice(0,2).forEach((l,i)=>{let x=l;while(ctx.measureText(x).width>W-96&&x.length>10)x=x.slice(0,-2);if(x!==l)x=x.trim()+'…';ctx.fillText(x,48,H-bottom+70+i*34)});
+    ctx.fillStyle='#7C7E84';ctx.font='400 20px Onest, system-ui, sans-serif';ctx.fillText('Визуализация схематичная, точный вид — по согласованному проекту',48,H-26)};
+  frame(0);
+  let rec,chunks=[];
+  try{const st=cv.captureStream(30);rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:8e6})}
+  catch(e){recording=false;btn.disabled=false;shareToast('Не удалось начать запись видео в этом браузере.',1);return}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const done=new Promise(r=>{rec.onstop=r});rec.start(500);
+  const t0=performance.now();
+  await new Promise(res=>{(function tick(){const t=(performance.now()-t0)/1000;
+    if(t>=SEC){frame(1);res();return}frame(t/SEC);btn.textContent=`Записываю видео… ${Math.ceil(SEC-t)} с`;requestAnimationFrame(tick)})()});
+  await new Promise(r=>setTimeout(r,150));rec.stop();await done;
+  const ext=mime.startsWith('video/mp4')?'mp4':'webm',blob=new Blob(chunks,{type:mime.split(';')[0]});
+  btn.textContent=label;btn.disabled=false;recording=false;
+  if(!blob.size){shareToast('Видео не записалось. Попробуйте ещё раз.',1);return}
+  await saveFile(fileBase()+' — 360.'+ext,blob);
+  if(ext==='webm')shareToast('Браузер записал WEBM. Для WhatsApp лучше открыть конфигуратор в Chrome — он пишет MP4.',1);
+}
+$('btnVideo').addEventListener('click',()=>{recordVideo().catch(()=>{recording=false;$('btnVideo').disabled=false;$('btnVideo').textContent='Скачать видео 360° (MP4)';shareToast('Видео не записалось.',1)})});
+$('btnViewer').addEventListener('click',()=>{try{saveFile(fileBase()+' — 3D.html',new Blob([buildViewerHTML()],{type:'text/html'}))}catch(e){shareToast('Не удалось собрать 3D-файл',1)}});
+
+/* ---------- библиотека подвесов ---------- */
+const BUILTIN=[{"id": "b-ice-gold", "name": "Ice gold, трубка", "src": "oluce", "shape": "ice", "builtin": true, "d": 30, "h": 400, "sock": "G4", "retail": 5590, "u": 12, "w": 3}, {"id": "b-gladys-flat", "name": "Gladys Brass Flat", "src": "oluce", "url": "https://o-luce.ru/catalog/svetilniki/svetilnik_podvesnoy_gladys_brass_flat-1723222485/", "shape": "photo", "builtin": true, "d": 100, "h": 255, "sock": "LED", "note": "размеры ориентировочные", "photoId": "5bfbdff0d519637f2d4730791eaad45a", "bgTol": 0}, {"id": "b-bocci-14-1", "name": "14.1 Single Pendant (Bocci)", "src": "oluce", "shape": "sphere", "builtin": true, "d": 100, "h": 100, "sock": "G4", "retail": 5399}, {"id": "b-bocci-28-1", "name": "28.1 Single Pendant (Bocci)", "src": "oluce", "shape": "sphere", "builtin": true, "d": 160, "h": 160, "sock": "G4", "retail": 13998}, {"id": "b-mirror-ball-d15", "name": "Mirror Ball Gold D15 (Tom Dixon)", "src": "oluce", "shape": "sphere", "builtin": true, "d": 150, "h": 150, "sock": "E27", "retail": 7598}, {"id": "b-boule-de-crystal", "name": "Boule De Crystal RH", "src": "oluce", "shape": "photo", "builtin": true, "photoId": "455948acda4adb335877c712f6391543", "bgTol": 0, "note": "арт. 1110473", "d": 110, "h": 120, "sock": "G4", "retail": 7500}, {"id": "b-robin", "name": "Robin", "src": "oluce", "shape": "sphere", "builtin": true, "d": 110, "h": 110, "sock": "G4", "note": "высота уточнить"}, {"id": "b-melany", "name": "Melany", "src": "oluce", "shape": "sphere", "builtin": true, "d": 120, "h": 120, "sock": "LED", "note": "высота уточнить"}, {"id": "b-kara", "name": "Kara", "src": "oluce", "shape": "sphere", "builtin": true, "d": 80, "h": 80, "sock": "LED", "note": "высота уточнить"}, {"id": "b-glasgow", "name": "Glasgow", "src": "oluce", "shape": "sphere", "builtin": true, "d": 100, "h": 100, "sock": "LED", "note": "высота уточнить"}, {"id": "b-benita-diamante", "name": "Benita Diamante", "src": "oluce", "shape": "sphere", "builtin": true, "d": 90, "h": 90, "sock": "LED", "note": "высота уточнить"}, {"id": "b-fiera", "name": "Fiera", "src": "oluce", "shape": "sphere", "builtin": true, "d": 90, "h": 90, "sock": "LED", "note": "высота уточнить"}, {"id": "b-return", "name": "Return", "src": "oluce", "shape": "sphere", "builtin": true, "d": 65, "h": 65, "sock": "LED", "note": "высота уточнить"}, {"id": "b-kari", "name": "Kari", "src": "oluce", "shape": "sphere", "builtin": true, "d": 170, "h": 170, "sock": "LED", "note": "вид в 3D условный — добавьте фото"}, {"id": "b-godiva", "name": "Godiva", "src": "oluce", "shape": "sphere", "builtin": true, "d": 250, "h": 250, "sock": "LED", "note": "вид в 3D условный — добавьте фото"}, {"id": "b-sonke-gold", "name": "Sonke gold", "src": "oluce", "shape": "sphere", "builtin": true, "d": 200, "h": 200, "sock": "LED", "note": "вид в 3D условный — добавьте фото"}, {"id": "b-dark-bright-stars", "name": "Dark & Bright stars", "src": "oluce", "shape": "sphere", "builtin": true, "d": 200, "h": 200, "sock": "G4", "note": "вид в 3D условный — добавьте фото"}, {"id": "b-erfurt", "name": "Erfurt", "src": "oluce", "shape": "cylinder", "builtin": true, "d": 70, "sock": "E14", "note": "высота уточнить; вид в 3D условный — добавьте фото"}, {"id": "b-a-tube", "name": "A-Tube", "src": "oluce", "shape": "cylinder", "builtin": true, "d": 20, "sock": "LED", "note": "высота уточнить"}, {"id": "b-socrates", "name": "Socrates", "src": "oluce", "shape": "cylinder", "builtin": true, "d": 30, "sock": "LED", "note": "высота уточнить"}, {"id": "b-spillray-c", "name": "Spillray C прозрачный", "src": "oluce", "shape": "cylinder", "builtin": true, "h": 100, "sock": "G4", "retail": 3839, "note": "диаметр уточнить"}, {"id": "b-mizu-single", "name": "Mizu Pendant Single Light (Terzani)", "src": "oluce", "shape": "drop", "builtin": true, "d": 100, "sock": "G4", "retail": 7999, "note": "высота уточнить"}, {"id": "b-marbel-cube", "name": "Marbel Cube (мрамор)", "src": "oluce", "shape": "cylinder", "builtin": true, "d": 120, "h": 120, "sock": "G9", "retail": 10999, "note": "куб 12×12×12; вид в 3D условный — добавьте фото"}, {"id": "b-solis", "name": "Solis (мрамор)", "src": "oluce", "shape": "cylinder", "builtin": true, "h": 280, "sock": "LED", "retail": 13199, "note": "диаметр уточнить; вид в 3D условный — добавьте фото"}, {"id": "b-amelis", "name": "Amelis", "src": "oluce", "shape": "photo", "builtin": true, "d": 170, "h": 220, "sock": "LED", "retail": 9779, "note": "бабочка; вид в 3D условный — добавьте фото"}, {"id": "b-phoenix", "name": "Phoenix", "src": "oluce", "shape": "photo", "builtin": true, "d": 200, "sock": "LED", "retail": 33180, "note": "бабочка; высота уточнить"}, {"id": "b-kezia", "name": "Kezia", "src": "oluce", "shape": "sphere", "builtin": true, "sock": "LED", "note": "овал; размеры уточнить"}, {"id": "b-gladys", "name": "Gladys", "src": "oluce", "shape": "photo", "builtin": true, "sock": "LED", "note": "размеры уточнить"}, {"id": "b-cristallo-s", "name": "Cristallo S", "src": "oluce", "shape": "sphere", "builtin": true, "retail": 1429, "note": "размеры уточнить"}, {"id": "b-cristallo-m", "name": "Cristallo M", "src": "oluce", "shape": "sphere", "builtin": true, "retail": 1929, "note": "размеры уточнить"}, {"id": "b-cristallo-l", "name": "Cristallo L", "src": "oluce", "shape": "sphere", "builtin": true, "retail": 3790, "note": "размеры уточнить"}, {"id": "b-lavandino-smoky", "name": "Lavandino Smoky", "src": "oluce", "shape": "drop", "builtin": true, "retail": 4559, "note": "размеры уточнить"}, {"id": "b-slim-mini-black", "name": "Slim Mini Black (Vibia)", "src": "oluce", "shape": "cylinder", "builtin": true, "sock": "LED", "retail": 10999, "note": "размеры уточнить"}, {"id": "b-fulcrum-chrome", "name": "Fulcrum Light Chrome (Lee Broom)", "src": "oluce", "shape": "cylinder", "builtin": true, "sock": "G9", "retail": 7369, "note": "размеры уточнить"}, {"id": "b-fial-gold", "name": "FIAL золото", "src": "oluce", "shape": "photo", "builtin": true, "retail": 46340, "note": "размеры уточнить"}, {"id": "b-gweilo-1", "name": "Gweilo I", "src": "oluce", "shape": "photo", "builtin": true, "sock": "LED", "retail": 25998, "note": "размеры уточнить"}];
+let LIB=BUILTIN.slice(),libDb=null,libCanEdit=false,libEditing=null,delArm=0;
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function libFind(id){return id?LIB.find(e=>e.id===id):null}
+function renderLibSelect(){const sel=$('libSel'),cur=sel.value||$('libId').value;
+  const groups=[['oluce','Каталог O-LUCE'],['other','Сторонние поставщики']];
+  sel.innerHTML='<option value="">— выбрать подвес —</option>'+groups.map(([k,t])=>{const items=LIB.filter(e=>(e.src||'other')===k).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ru'));
+    return items.length?`<optgroup label="${t}">`+items.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}${e.d&&e.h?` · Ø${esc(e.d)}×${esc(e.h)}`:''}</option>`).join('')+'</optgroup>':''}).join('');
+  if(cur&&libFind(cur))sel.value=cur;renderLibCard()}
+function renderLibCard(){
+  document.querySelectorAll('.lib-edit').forEach(x=>x.hidden=!libCanEdit);
+  const e=libFind($('libSel').value),card=$('libCard');if(!e){card.hidden=true;return}card.hidden=false;
+  $('libName').textContent=e.name;
+  $('libDims').textContent=[e.d&&e.h?`Ø${e.d} × ${e.h} мм`:'',e.w?`${e.w} Вт`:'',e.u?`${e.u} В`:'',e.sock||''].filter(Boolean).join(' · ');
+  const sl=$('libSrc');sl.textContent=(e.src==='oluce'?'Каталог O-LUCE':'Сторонний поставщик')+(e.note?' · '+e.note:'');
+  if(e.url&&/^https?:\/\//i.test(e.url)){const a=document.createElement('a');a.href=e.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='страница товара';sl.append(' · ',a)}
+  $('libPrice').textContent=e.price?`Закупка: ${fmt(e.price)} ₽`:'';$('libRetail').textContent=e.retail?`На сайте: ${fmt(e.retail)} ₽ за подвес`:'';
+  const img=$('libImg');if(e.photoId&&/^[0-9a-f]{32}$/i.test(e.photoId)){img.src='/_blob/'+e.photoId;img.alt='Фото: '+e.name;img.hidden=false}else img.hidden=true;
+  card.querySelector('.lib-edit').hidden=!libCanEdit;$('btnLibDel').hidden=!!e.builtin||BUILTIN.some(b=>b.id===e.id);
+}
+function useLib(e){if(!e)return;
+  const set=(k,v)=>{if(v===undefined||v===null||v==='')return;$(k).value=v;applied[k]=String(v)};
+  set('pShape',e.shape||'photo');set('pD',e.d);set('pH',e.h);set('pW',e.w);set('pU',e.u);
+  $('libId').value=e.id;applied.libId=e.id;
+  if(e.photoId&&/^[0-9a-f]{32}$/i.test(e.photoId)){$('photoId').value=e.photoId;applied.photoId=e.photoId;
+    const tol=e.bgTol!=null?e.bgTol:35;$('bgTol').value=tol;$('bgTolVal').textContent=tol;photoStatus('Загружаю фото…');
+    loadPhotoSrc('/_blob/'+e.photoId,()=>{photoStatus();update(true)})}
+  markDirty();update(true);renderLibCard()}
+$('libSel').addEventListener('change',()=>{const e=libFind($('libSel').value);if(e)useLib(e);else renderLibCard()});
+function openLibForm(e){libEditing=e||null;$('libForm').hidden=false;const v=(id,x)=>{$(id).value=x==null?'':x};
+  v('lfName',e?e.name:'');v('lfSrc',e?e.src||'other':'other');v('lfShape',e?e.shape||'photo':(photo.canvas?'photo':val('pShape')));v('lfUrl',e?e.url:'');
+  v('lfD',e?e.d:num('pD',30));v('lfH',e?e.h:num('pH',400));v('lfW',e?e.w:num('pW',3));v('lfU',e?e.u:num('pU',12));v('lfSock',e?e.sock:'');v('lfPrice',e?e.price:'');v('lfRetail',e?e.retail:'');v('lfNote',e?e.note:'');
+  lfPicked=false;const li=$('lfImg');
+  if(e&&e.photoId&&/^[0-9a-f]{32}$/i.test(e.photoId)){li.src='/_blob/'+e.photoId;li.hidden=false}
+  else if(!e&&photo.canvas){li.src=$('photoImg').src;li.hidden=false;lfPicked=true}
+  else li.hidden=true;
+  $('lfPhotoHint').textContent=li.hidden?'С телефона: откройте карточку товара на сайте, сохраните главное фото и выберите его здесь. На компьютере можно скопировать картинку и вставить (Ctrl+V). Фон уберётся сам.':'Чтобы заменить фото, выберите другое.';
+  $('lfName').focus()}
+$('btnLibNew').addEventListener('click',()=>openLibForm(null));
+$('btnLibEdit').addEventListener('click',()=>openLibForm(libFind($('libSel').value)));
+$('btnLibCancel').addEventListener('click',()=>{$('libForm').hidden=true});
+$('btnLibSave').addEventListener('click',async()=>{
+  if(!libDb){$('libHint').textContent='Библиотека сейчас недоступна: откройте конфигуратор, войдя в Claude.';return}
+  const name=$('lfName').value.trim();if(!name){$('libHint').textContent='Укажите название подвеса.';$('lfName').focus();return}
+  const btn=$('btnLibSave');btn.disabled=true;$('libHint').textContent='Сохраняю…';
+  try{
+    let photoId=libEditing&&libEditing.photoId||'',tol=libEditing&&libEditing.bgTol!=null?libEditing.bgTol:35;
+    if(lfPicked&&photo.canvas&&$('lfShape').value==='photo'){
+      if($('photoId').value){photoId=$('photoId').value;tol=parseFloat($('bgTol').value)||0}
+      else if(assetsApi){const b=await new Promise(r=>photo.canvas.toBlob(r,'image/png'));const r=await assetsApi.upload(b,{type:'image/png'});photoId=r.id;tol=0}}
+    const n=x=>{const v=parseFloat($(x).value);return isFinite(v)?v:null};
+    const doc={name,src:$('lfSrc').value,shape:$('lfShape').value,url:$('lfUrl').value.trim(),d:n('lfD'),h:n('lfH'),w:n('lfW'),u:n('lfU'),
+      sock:$('lfSock').value.trim(),price:n('lfPrice'),retail:n('lfRetail'),note:$('lfNote').value.trim(),photoId,bgTol:tol,updatedAt:new Date().toISOString()};
+    const id=libEditing?libEditing.id:('p-'+Date.now().toString(36));
+    await libDb.doc('lib/pendants/items/'+id).set(doc);
+    $('libForm').hidden=true;$('libHint').textContent=`«${name}» сохранён в библиотеке.`;
+    LIB=LIB.filter(x=>x.id!==id).concat([Object.assign({id},doc)]);renderLibSelect();$('libSel').value=id;$('libId').value=id;applied.libId=id;renderLibCard();
+  }catch(e){$('libHint').textContent=e&&e.code==='quota_exceeded'?'Библиотека заполнена: удалите ненужные подвесы.':'Не удалось сохранить. Проверьте, что вы вошли в Claude с правом редактирования.'}
+  finally{btn.disabled=false}});
+$('btnLibDel').addEventListener('click',async()=>{const e=libFind($('libSel').value);if(!e||e.builtin||!libDb)return;
+  if(Date.now()-delArm>4000){delArm=Date.now();$('btnLibDel').textContent='Нажмите ещё раз';setTimeout(()=>{$('btnLibDel').textContent='Удалить'},4000);return}
+  try{await libDb.doc('lib/pendants/items/'+e.id).delete();LIB=LIB.filter(x=>x.id!==e.id);$('libSel').value='';renderLibSelect();$('libHint').textContent=`«${e.name}» удалён из библиотеки.`}
+  catch(_){$('libHint').textContent='Не удалось удалить.'}});
+renderLibSelect();
+(async()=>{try{
+  const use=window.claude&&typeof window.claude.use==='function'?n=>window.claude.use(n):null;if(!use)return;
+  const u=await use('user');const ed=u?await u.canEdit():false;
+  if(ed){$('btnMode').hidden=false;let m='full';try{m=localStorage.getItem('cfgMode')||'full'}catch(_){}applyMode(m);render3D(true)}
+  libDb=await use('db');if(!libDb)return;libCanEdit=ed;renderLibCard();
+  libDb.collection('lib/pendants/items').onSnapshot(snap=>{
+    const fromDb=snap.docs.filter(d=>d.exists).map(d=>Object.assign({},d.data(),{id:d.id}));
+    LIB=BUILTIN.filter(b=>!fromDb.some(x=>x.id===b.id)).concat(fromDb);renderLibSelect()},()=>{});
+}catch(_){}})();
+
+captureAll();init3D();update(false);markDirty();
+})();
+</script>
+
+<script>if('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(console.warn);</script></body></html>
